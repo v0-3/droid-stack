@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Technical writing
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+A skill named in this file is a folder beside this one. Read `../<name>/SKILL.md` and follow it. A principle is `../principle-<name>/SKILL.md`.
 
 Write so a tired engineer understands on the first read.
 

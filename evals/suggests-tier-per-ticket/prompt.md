@@ -5,7 +5,7 @@ timeout_seconds: 1800
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent]
 ---
 
-/to-tickets .scratch/saved-carts/spec.md
+/team-stack:to-tickets .scratch/saved-carts/spec.md
 
 I am stepping out. Use your recommended breakdown, treat it as approved, and publish it.
 

@@ -1,0 +1,33 @@
+--- a/skills/setup-team-stack/references/tracker-local.md
++++ b/skills/setup-team-stack/references/tracker-local.md
+@@ -7,7 +7,7 @@
+ - One feature per directory: `.scratch/<feature-slug>/`
+ - The spec is `.scratch/<feature-slug>/spec.md`
+ - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
+-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
++- A ticket's state is a `Status:` line near the top of its file: `ready-for-agent`, `claimed`, `ready-for-qa`, or `done`
+ - Comments and conversation history append to the bottom of the file under a `## Comments` heading
+ 
+ ## When a skill says "publish to the issue tracker"
+@@ -18,13 +18,12 @@
+ 
+ Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+ 
+-## Wayfinding operations
++## Team-stack operations
+ 
+-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+-
+-- **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
+-- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
+-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
+-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
+-- **Claim**: set `Status: claimed` and save before any work.
+-- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
++- **Blocking**: the ticket's `## Blocked by` section lists ticket numbers. A ticket is unblocked when every file it lists is `done`.
++- **Start a ticket**: confirm it is unblocked, set `Status: claimed`, and save before any work.
++- **Tier**: the ticket's `## Tier` section. Edit it in place when the tier changes.
++- **Link the PR**: name the ticket file's path in the PR body.
++- **QA handoff**: append the comment under `## Comments` and set `Status: ready-for-qa`.
++- **Tick a criterion**: change only its checkbox.
++- **Close**: set `Status: done` when the PR merges.

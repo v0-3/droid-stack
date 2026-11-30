@@ -1,7 +1,0 @@
-{
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "team-stack",
-  "version": "0.1.0",
-  "description": "One skillset for developers and QA: grill, spec, and ticket the work, then build, review, and hand off with pstack. Testing effort follows a risk tier.",
-  "author": { "name": "YOUR TEAM" }
-}

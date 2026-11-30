@@ -25,14 +25,13 @@ for n in poteto-mode tdd deslop control-ui control-cli no-comments interrogate a
 done
 for f in skills/poteto-mode/playbooks/feature.md skills/poteto-mode/playbooks/bug-fix.md \
   skills/poteto-mode/playbooks/refactoring.md skills/poteto-mode/playbooks/opening-a-pr.md \
-  skills/poteto-mode/playbooks/qa-handoff.md agents/poteto-agent.md agents/comment-sicko.md \
-  docs/harness/claude-code.md; do
+  skills/poteto-mode/playbooks/qa-handoff.md skills/poteto-mode/references/gitlab.md \
+  agents/poteto-agent.md agents/comment-sicko.md; do
   [ -f "$ROOT/$f" ] || say missing "file:$f" "reinstall team-stack"
 done
 
 # 2. Other copies of the same skills. Two copies give contradictory instructions.
-for base in "$HOME_DIR/.cursor/plugins" "$HOME_DIR/.claude/plugins" "$HOME_DIR/.cursor/skills" \
-  "$HOME_DIR/.claude/skills" "$HOME_DIR/.agents/skills" .cursor/skills .claude/skills .agents/skills; do
+for base in "$HOME_DIR/.claude/plugins" "$HOME_DIR/.claude/skills" .claude/skills; do
   [ -d "$base" ] || continue
   find "$base" -type f \( -path '*/poteto-mode/SKILL.md' -o -path '*/to-tickets/SKILL.md' \
     -o -path '*/setup-pstack/SKILL.md' -o -path '*/setup-matt-pocock-skills/SKILL.md' \) 2>/dev/null |
@@ -40,8 +39,7 @@ for base in "$HOME_DIR/.cursor/plugins" "$HOME_DIR/.claude/plugins" "$HOME_DIR/.
     real=$(cd "$(dirname "$p")" && pwd -P)
     case "$real" in "$ROOT"/*) continue ;; esac
     proot=$(cd "$real/../.." && pwd -P)
-    grep -qs '"name"[[:space:]]*:[[:space:]]*"team-stack"' "$proot/.claude-plugin/plugin.json" \
-      "$proot/.cursor-plugin/plugin.json" "$proot/plugin.json" && continue
+    grep -qs '"name"[[:space:]]*:[[:space:]]*"team-stack"' "$proot/.claude-plugin/plugin.json" && continue
     say manual duplicate "$p"
   done
 done
@@ -51,10 +49,10 @@ if top=$(git rev-parse --show-toplevel 2>/dev/null); then
   say ok git "$top"
   url=$(git remote get-url origin 2>/dev/null)
   case "$url" in
-    *github.com*) say hint tracker "github ($url)" ;;
-    *gitlab*) say hint tracker "gitlab ($url)" ;;
-    "") say hint tracker "local (no git remote)" ;;
-    *) say hint tracker "other ($url)" ;;
+    *github.com*) say hint host "github ($url). Tracker: github unless tickets live elsewhere" ;;
+    *gitlab*) say hint host "gitlab ($url). Tracker: gitlab unless tickets live elsewhere" ;;
+    "") say hint host "none (no git remote). Tracker: local" ;;
+    *) say hint host "other ($url)" ;;
   esac
 else
   say manual git "not a git repository. Run setup from the project root"
@@ -84,7 +82,10 @@ imports=no
 case "$block" in
   "") say missing instructions "no Agent skills block (AGENTS.md=$has_agents CLAUDE.md=$has_claude import=$imports)" ;;
   *" "*" "*) say differs instructions "Agent skills block appears in both files:$block" ;;
-  *) say ok instructions "Agent skills block in$block (import=$imports)" ;;
+  " AGENTS.md")
+    if [ "$imports" = yes ]; then say ok instructions "Agent skills block in AGENTS.md, imported by CLAUDE.md"
+    else say differs instructions "Agent skills block is in AGENTS.md, but no CLAUDE.md imports it with @AGENTS.md"; fi ;;
+  *) say ok instructions "Agent skills block in$block" ;;
 esac
 
 for f in docs/agents/triage-labels.md docs/agents/domain.md CONTEXT.md CONTEXT-MAP.md; do
@@ -93,32 +94,40 @@ done
 [ -f GLOSSARY.md ] || [ -f GLOSSARY-MAP.md ] && say ok glossary present || say hint glossary "none yet. domain-modeling creates it when the first term resolves"
 [ -d docs/adr ] && say ok adr present || say hint adr "none yet. Created with the first ADR"
 
-# 4. Tracker tools and labels.
+# 4. Code host and tracker tools, and tracker labels.
+host=$(sed -n 's/^- Host:[[:space:]]*\([a-z]*\).*/\1/p' "$P" 2>/dev/null | head -n 1)
 type=$(sed -n 's/^- Type:[[:space:]]*\([a-z]*\).*/\1/p' "$P" 2>/dev/null | head -n 1)
 labels=$(awk -F'|' '/^\| *(ready-for-agent|ready-for-qa|tier:[a-z]+) *\|/ { gsub(/[` ]/, "", $3); if ($3 != "") print $3 }' "$P" 2>/dev/null)
+[ -f "$P" ] && [ -z "$host" ] && say differs "$P" "no Code host line. Step 3"
+signed=""
+for t in "$host" "$type"; do
+  case "$t" in github) cli=gh ;; gitlab) cli=glab ;; *) continue ;; esac
+  case " $seen " in *" $cli "*) continue ;; esac
+  seen="$seen $cli"
+  if ! command -v "$cli" >/dev/null 2>&1; then
+    say manual "$cli" "not installed. This project's $t setting needs it"
+  elif "$cli" auth status >/dev/null 2>&1; then
+    say ok "$cli" "installed and signed in"; signed="$signed $cli"
+  else
+    say manual "$cli" "installed but not signed in. Run: $cli auth login"
+  fi
+done
 case "$type" in
   github|gitlab)
     cli=gh; [ "$type" = gitlab ] && cli=glab
-    if command -v "$cli" >/dev/null 2>&1; then
-      if "$cli" auth status >/dev/null 2>&1; then
-        say ok "$cli" "installed and signed in"
-        if [ "$cli" = gh ]; then have=$(gh label list --limit 300 --json name --jq '.[].name' 2>/dev/null)
-        else have=$(glab label list 2>/dev/null); fi
-        for l in $labels; do
-          printf '%s\n' "$have" | grep -Fq -- "$l" && say ok "label:$l" present || say missing "label:$l" "create it. See references/project-files.md"
-        done
-      else
-        say manual "$cli" "installed but not signed in. Run: $cli auth login"
-      fi
-    else
-      say manual "$cli" "not installed. The $type tracker needs it"
-    fi ;;
+    case " $signed " in *" $cli "*)
+      if [ "$cli" = gh ]; then have=$(gh label list --limit 300 --json name --jq '.[].name' 2>/dev/null)
+      else have=$(glab label list 2>/dev/null); fi
+      for l in $labels; do
+        printf '%s\n' "$have" | grep -Fq -- "$l" && say ok "label:$l" present || say missing "label:$l" "create it. See references/project-files.md"
+      done ;;
+    esac ;;
   local) [ -d .scratch ] && say ok .scratch present || say hint .scratch "created by the first spec or ticket" ;;
 esac
 
 # 5. Per-user model rule.
 found=no
-for f in "$HOME_DIR/.cursor/rules/pstack-models.mdc" "$HOME_DIR/.claude/rules/pstack-models.md"; do
+for f in "$HOME_DIR/.claude/rules/pstack-models.md"; do
   [ -f "$f" ] || continue
   found=yes
   grep -q '^# defaults: 3' "$f" && say ok models "$f" || say differs models "$f is from an older setup. Step 4"
@@ -126,7 +135,7 @@ done
 [ "$found" = no ] && say missing models "no model rule for this user. Step 4"
 
 # 6. Verification skill.
-v=$(ls -d .cursor/skills/verify-* .claude/skills/verify-* .agents/skills/verify-* 2>/dev/null | head -n 1)
+v=$(ls -d .claude/skills/verify-* 2>/dev/null | head -n 1)
 [ -n "$v" ] && say ok verify-skill "$v" || say hint verify-skill "none. Step 5"
 
 # 7. Stack hints for step 2.

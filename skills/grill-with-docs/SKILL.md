@@ -1,6 +1,6 @@
 ---
 name: grill-with-docs
-description: "Planning stage 1. Interview the user about a plan or design until every decision is settled, and write the glossary and ADRs as terms and decisions resolve. Use for /grill-with-docs, before /to-spec or /to-tickets."
+description: "Planning stage 1. Interview the user about a plan or design until every decision is settled, and write the glossary and ADRs as terms and decisions resolve. Use for /team-stack:grill-with-docs, before /team-stack:to-spec or /team-stack:to-tickets."
 disable-model-invocation: true
 ---
 
@@ -38,8 +38,8 @@ The session is done when the frontier is empty and the user confirms the underst
 
 Then name the next step for the user to type, in this same conversation so the decisions stay in context:
 
-- Work that spans several sessions: `/to-spec`, then `/to-tickets`.
-- Work that fits one session but several PRs: `/to-tickets`.
-- One small change: `/poteto-mode` with the goal and the done check.
+- Work that spans several sessions: `/team-stack:to-spec`, then `/team-stack:to-tickets`.
+- Work that fits one session but several PRs: `/team-stack:to-tickets`.
+- One small change: `/team-stack:poteto-mode` with the goal and the done check.
 
 **Reply:** the decisions settled, as a short list. Glossary terms added or changed. ADRs written. Anything still open and who owns it.

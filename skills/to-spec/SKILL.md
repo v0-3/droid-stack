@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: "Planning stage 2. Turn the current conversation into a spec and publish it to the project tracker. No interview, only synthesis of decisions already made. Use for /to-spec, after /grill-with-docs and before /to-tickets, when the work spans several sessions."
+description: "Planning stage 2. Turn the current conversation into a spec and publish it to the project tracker. No interview, only synthesis of decisions already made. Use for /team-stack:to-spec, after /team-stack:grill-with-docs and before /team-stack:to-tickets, when the work spans several sessions."
 disable-model-invocation: true
 ---
 
@@ -8,9 +8,9 @@ disable-model-invocation: true
 
 Record what this conversation already decided, so a fresh session can build from it. Do not interview the user and do not decide anything new. A statement in the spec that the user never made is a defect.
 
-Work that fits one session needs no spec. Say so and point to `/to-tickets` or `/poteto-mode`.
+Work that fits one session needs no spec. Say so and point to `/team-stack:to-tickets` or `/team-stack:poteto-mode`.
 
-Read `docs/agents/project.md` and `docs/agents/issue-tracker.md` first. If either is missing, tell the user to run `/setup-team-stack` and stop.
+Read `docs/agents/project.md` and `docs/agents/issue-tracker.md` first. If either is missing, tell the user to run `/team-stack:setup-team-stack` and stop.
 
 ## Process
 
@@ -47,4 +47,4 @@ What this spec refuses, stated plainly.
 Anything else a builder needs.
 ```
 
-**Reply:** the spec's reference, the seams and tiers in two or three lines, and the next step for the user to type: `/to-tickets` in this same conversation, so the spec does not have to be fetched back.
+**Reply:** the spec's reference, the seams and tiers in two or three lines, and the next step for the user to type: `/team-stack:to-tickets` in this same conversation, so the spec does not have to be fetched back.

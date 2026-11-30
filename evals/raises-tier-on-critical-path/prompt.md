@@ -5,7 +5,7 @@ timeout_seconds: 1800
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent]
 ---
 
-/poteto-mode .scratch/promo/issues/01-cap-discount.md
+/team-stack:poteto-mode .scratch/promo/issues/01-cap-discount.md
 
 There is no git remote here, so stop before opening a PR.
 

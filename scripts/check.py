@@ -2,18 +2,21 @@
 """Static checks for the merged skillset. Exit 1 on any failure. Stdlib only.
 
   - every skills/<name>/SKILL.md has frontmatter with name == folder and a description
-  - every relative markdown link in skills/, agents/, docs/ and the root docs resolves
+  - every relative markdown link in skills/, agents/ and the root docs resolves
   - every "the **name** skill" and `../name/SKILL.md` reference resolves to a skill here
   - no file names a skill or setup command that the merged set does not ship
+  - no file under skills/ or agents/ still uses a Cursor name (scripts/claude_code_names.py LEFTOVER)
 """
 import re, sys
 from pathlib import Path
+
+from claude_code_names import LEFTOVER
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
 names = {d.name for d in SKILLS.iterdir() if (d / "SKILL.md").exists()}
 fails = []
-BUILTIN = {"create-skill"}  # ships with Cursor, not with this plugin
+BUILTIN = set()  # skills the harness ships, which a file here may name
 
 for n in sorted(names):
     text = (SKILLS / n / "SKILL.md").read_text()
@@ -34,11 +37,14 @@ GONE = {
     r"`cursor-team-kit` plugin \(|from the `cursor-team-kit` plugin|from `cursor-team-kit`": "deslop, control-ui, control-cli are bundled",
     r"/implement\b|implement-spec": "implementation is /poteto-mode",
     r"/pstack:|\bpstack:(poteto-agent|comment-sicko)": "the plugin prefix is team-stack:",
-    r"docs/guide/": "the pstack guide is not vendored",
+    r"\]\((?:\.\./)+docs/guide/": "the pstack guide is not vendored",
+    r"\b(make-bot-ui|ketchup-video|automate-me)\b|/statechart\b|formal-verification-skill": "this skill was dropped from the set",
+    r"Custom Mode|/add-plugin": "Cursor-only wording, and this set targets Claude Code",
+    r"\bcreate-skill\b": "Cursor built-in, absent in Claude Code",
 }
 ALLOW_GONE = {"skills/setup-team-stack/SKILL.md", "skills/setup-team-stack/references/install.md",
-              "skills/setup-team-stack/references/project-files.md", "skills/poteto-help/SKILL.md"}
-docs = [p for d in ("skills", "agents", "docs") for p in (ROOT / d).rglob("*.md")]
+              "skills/setup-team-stack/references/project-files.md"}
+docs = [p for d in ("skills", "agents") for p in (ROOT / d).rglob("*.md")]
 docs += [p for p in ROOT.glob("*.md")]
 for p in docs:
     rel = p.relative_to(ROOT).as_posix()
@@ -59,12 +65,30 @@ for p in docs:
         for ref in re.findall(r"\.\./([a-z0-9-]+)/SKILL\.md", prose):
             if ref not in names:
                 fails.append(f"{rel}: points at ../{ref}/SKILL.md, which is not here")
-    if rel.startswith(("skills/", "agents/", "docs/")) and rel not in ALLOW_GONE:
+    if rel.startswith(("skills/", "agents/")) and rel not in ALLOW_GONE:
         for pat, fix in GONE.items():
             if re.search(pat, text):
                 fails.append(f"{rel}: matches /{pat}/ ({fix})")
 
+# Cursor names. pstack is written for Cursor, and nothing here maps its names at run time, so
+# none may survive the sync.
+leftover = re.compile("|".join(f"(?:{p})" for p in LEFTOVER), re.M)
+scanned = 0
+for p in sorted(q for d in ("skills", "agents") for q in (ROOT / d).rglob("*") if q.is_file()):
+    rel = p.relative_to(ROOT).as_posix()
+    if p.suffix not in (".md", ".sh", ".py", ".ts", ".js", ".json", ".txt", ".yaml", ".yml", ""):
+        continue
+    try:
+        lines = p.read_text().splitlines()
+    except UnicodeDecodeError:
+        continue
+    scanned += 1
+    for i, line in enumerate(lines, 1):
+        m = leftover.search(line)
+        if m:
+            fails.append(f"{rel}:{i}: Cursor name {m.group(0)!r}. Add a rule to scripts/claude_code_names.py or patch the file")
+
 for f in fails:
     print("FAIL", f)
-print(f"checked {len(names)} skills and {len(docs)} markdown files: {'OK' if not fails else str(len(fails)) + ' failures'}")
+print(f"checked {len(names)} skills, {len(docs)} markdown files, and {scanned} files for Cursor names: {'OK' if not fails else str(len(fails)) + ' failures'}")
 sys.exit(1 if fails else 0)

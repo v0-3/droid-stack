@@ -22,23 +22,19 @@
       "from": "skills",
       "to": "skills",
       "exclude": [
-        "setup-pstack"
+        "setup-pstack",
+        "make-bot-ui",
+        "ketchup-video",
+        "statechart",
+        "automate-me",
+        "create-formal-verification-skill",
+        "maintain-formal-verification-skill"
       ]
     },
     {
       "source": "pstack",
       "from": "agents",
       "to": "agents"
-    },
-    {
-      "source": "pstack",
-      "from": "docs/harness/claude-code.md",
-      "to": "docs/harness/claude-code.md"
-    },
-    {
-      "source": "pstack",
-      "from": "skills/setup-pstack/SKILL.md",
-      "to": "skills/setup-team-stack/references/models.md"
     },
     {
       "source": "pstack",
@@ -105,7 +101,10 @@
     "skills/domain-modeling/SKILL.md",
     "skills/to-spec",
     "skills/to-tickets",
-    "skills/principle-test-by-risk-tier"
+    "skills/principle-test-by-risk-tier",
+    "skills/setup-team-stack/references/models.md",
+    "skills/poteto-mode/playbooks/qa-handoff.md",
+    "skills/poteto-mode/references/gitlab.md"
   ],
   "adapted": [
     {
@@ -158,6 +157,23 @@
         "skills/poteto-mode/playbooks/multi-phase-plan.md"
       ],
       "sha256": "98e0ed1acc5410fd23ed52cc399346c7c3f83f9f6f7068f8cc52d95ff84ab653"
+    },
+    {
+      "path": "skills/setup-team-stack/references/models.md",
+      "source": "pstack",
+      "from": [
+        "skills/setup-pstack/SKILL.md",
+        "docs/harness/claude-code.md"
+      ],
+      "sha256": "907e39fe8345743166f653cd77225a9e66b5bd19ad0344ca34b991ff707ee680"
+    },
+    {
+      "path": "scripts/claude_code_names.py",
+      "source": "pstack",
+      "from": [
+        "docs/harness/claude-code.md"
+      ],
+      "sha256": "289a9127a3597d7b3fbbe10c40aea4aea3f15cd5361a75be43806a07b96f634f"
     }
   ]
 }

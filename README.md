@@ -1,20 +1,24 @@
 # team-stack
 
-One skillset for developers and QA. Planning comes from three skills in [mattpocock/skills](https://github.com/mattpocock/skills). Everything from implementation onward is [pstack](https://github.com/cursor/plugins/tree/main/pstack). A tiered testing policy and one setup skill join them.
+One skillset for developers and QA, for Claude Code. Planning comes from three skills in [mattpocock/skills](https://github.com/mattpocock/skills). Everything from implementation onward is [pstack](https://github.com/cursor/plugins/tree/main/pstack). A tiered testing policy and one setup skill join them.
 
 - Start with [WORKFLOW.md](WORKFLOW.md), the one-page guide.
-- Install in Claude Code: `/plugin install team-stack --marketplace <org>/<repo>`. Cursor and team rollout: [install.md](skills/setup-team-stack/references/install.md).
-- Then run `/setup-team-stack` in the project.
+- Install: `/plugin install team-stack --marketplace <org>/<repo>`. Team rollout and duplicates: [install.md](skills/setup-team-stack/references/install.md).
+- Then run `/team-stack:setup-team-stack` in the project. It works for projects on GitHub and on GitLab.
 
 ## What is in here
 
 | Part | Where | Source |
 |---|---|---|
 | Planning: `grill-with-docs`, `to-spec`, `to-tickets`, `domain-modeling` | `skills/` | Adapted from mattpocock/skills |
-| Build, debug, review, ship: `poteto-mode` and its playbooks, the 24 principles, and the other pstack skills | `skills/`, `agents/` | pstack, with the patches in `patches/` |
+| Build, debug, review, ship: `poteto-mode` and its playbooks, the 24 principles, and the other pstack skills | `skills/`, `agents/` | pstack's Claude Code build, rewritten to Claude Code names, with the patches in `patches/` |
 | `deslop`, `control-ui`, `control-cli` | `skills/` | cursor-team-kit, unchanged |
 | Tiered testing: `principle-test-by-risk-tier` | `skills/` | New |
 | `setup-team-stack` | `skills/` | New. Replaces `/setup-pstack` and `/setup-matt-pocock-skills` |
+
+Left out of pstack: `make-bot-ui`, `ketchup-video`, `statechart`, `automate-me`, `create-formal-verification-skill`, and `maintain-formal-verification-skill`. To bring one back, remove its name from `exclude` in `upstream.lock.json`, delete the patch lines that removed its mentions, and run the sync.
+
+pstack is written with Cursor's tool, model, and path names, and upstream runs it in Claude Code through an adapter file that each skill tells the agent to read once per session. This set has no adapter. The sync writes the Claude Code names into the files: `scripts/claude_code_names.py` holds the mechanical renames, and the patches hold the sentences that needed a rewrite. `scripts/check.py` fails on any Cursor name that is left.
 
 ## Maintaining it
 
@@ -23,13 +27,14 @@ Most of this repository is copied from upstream at the commits pinned in `upstre
 | You want to | Do this |
 |---|---|
 | Change a file listed under `local` in `upstream.lock.json` | Edit it. It is yours. |
-| Change a file copied from upstream | Edit it, save the change as a diff in `patches/`, and run the sync to confirm it applies. |
-| Take a newer upstream | Change the `sha` in `upstream.lock.json` and run `python3 scripts/sync_upstream.py`. A patch whose context moved fails by name. An `UPSTREAM CHANGED` line names an adapted file to review. After the review, run it again with `--record`. |
-| Check the set | `python3 scripts/check.py`. It checks names, links, skill references, and that nothing points at a skill this set does not ship. |
+| Change a file copied from upstream | Edit it, then run `python3 scripts/sync_upstream.py --make-patch <file>...`. It saves the change as `patches/<file>.diff`, one diff per file. Run a plain sync to confirm it applies. |
+| Add a file of your own | Create it and list its path under `local` in `upstream.lock.json`. |
+| Take a newer upstream | Change the `sha` in `upstream.lock.json` and run `python3 scripts/sync_upstream.py`. `PATCH FAILED <file>` means upstream changed the text a patch edits: redo the edit in that file and run `--make-patch <file>`. A `Cursor name` failure means upstream added a Cursor name: add a rule to `scripts/claude_code_names.py`, or patch the file. An `UPSTREAM CHANGED` line names an adapted file to review. After the review, run it again with `--record`. |
+| Check the set | `python3 scripts/check.py`, then `claude plugin validate .` |
 | Test behavior | `claude plugin eval .` runs the cases in `evals/` with and without the plugin. These are billed model runs. |
-| Release | Raise `version` in the three `plugin.json` files. Installs update only when the version changes. |
+| Release | Raise `version` in `.claude-plugin/plugin.json`. Installs update only when the version changes. |
 
-Before first use, replace `YOUR TEAM` in the five manifest files, and rename the plugin if you want another name than `team-stack`.
+Before first use, replace `YOUR TEAM` in the two files under `.claude-plugin/`. The plugin name `team-stack` is part of every command and agent name, so to rename it, change `PLUGIN` in `scripts/claude_code_names.py`, replace `team-stack:` in the local files and patches, and run the sync.
 
 ## Licenses
 

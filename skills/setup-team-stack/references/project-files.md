@@ -9,7 +9,7 @@ The one place for team inputs. Fill every `<...>` from detection and the user's 
 ```markdown
 # Project facts for agents
 
-Written by `/setup-team-stack`. Edit by hand at any time. Skills read this file and do not ask again.
+Written by `/team-stack:setup-team-stack`. Edit by hand at any time. Skills read this file and do not ask again.
 
 ## Stack
 - Languages and frameworks: <...>
@@ -26,6 +26,9 @@ Written by `/setup-team-stack`. Edit by hand at any time. Skills read this file 
 ## Critical paths
 A change that touches one of these is tier `critical`. One glob or area per line, with the reason.
 - `<glob or area>`: <reason>
+
+## Code host
+- Host: <github | gitlab>
 
 ## Tracker
 - Type: <github | gitlab | local | other>
@@ -53,7 +56,7 @@ Default the domain layout to single-context, one `GLOSSARY.md` and `docs/adr/` a
 
 Copy the seed that matches the tracker type from this folder: [tracker-github.md](tracker-github.md), [tracker-gitlab.md](tracker-gitlab.md), or [tracker-local.md](tracker-local.md). For another tracker, write the file from the user's paragraph and cover the same headings as the GitHub seed.
 
-A GitHub or GitLab tracker needs a reachable repo. When no git remote points at the host, get the URL from the user and add the remote. Done when `gh repo view` or `glab repo view` prints the project.
+The code host decides how pull requests are opened: `gh pr` on GitHub, `glab mr` on GitLab. It can differ from the tracker. A GitHub or GitLab tracker needs a reachable repo. When no git remote points at the host, get the URL from the user and add the remote. Done when `gh repo view` or `glab repo view` prints the project.
 
 ## Labels
 
@@ -61,12 +64,13 @@ For GitHub or GitLab, create each label in the table that the tracker lacks, wit
 
 ## The `## Agent skills` block
 
-Pick the file by what the harness reads:
+Claude Code reads `CLAUDE.md`. Pick the file like this:
 
-- Cursor reads `AGENTS.md`. Claude Code reads `CLAUDE.md`.
-- One of the two exists: edit that one.
-- Both exist and `CLAUDE.md` contains an `@AGENTS.md` line: edit `AGENTS.md`.
-- Both exist with no import, or neither exists: ask. Recommend `AGENTS.md` with a one-line `CLAUDE.md` that contains `@AGENTS.md`, so both tools read one block.
+- `CLAUDE.md` exists and has no `@AGENTS.md` line: edit `CLAUDE.md`.
+- `CLAUDE.md` contains an `@AGENTS.md` line: edit `AGENTS.md`, which the import loads.
+- Only `AGENTS.md` exists: ask. Recommend the block in `AGENTS.md` plus a one-line `CLAUDE.md` that contains `@AGENTS.md`.
+- Both exist with no import: ask which one the team maintains, and put the block there.
+- Neither exists: create `CLAUDE.md`.
 
 Write the block once. If a `## Agent skills` heading exists, replace the content under it and leave the rest of the file alone.
 
@@ -80,7 +84,7 @@ Project facts for agents (stack, commands, critical paths, tracker, labels) are 
 - **Domain docs.** `GLOSSARY.md` and `docs/adr/`, <layout>. Use glossary terms in names, tickets, and tests. Say so when your output contradicts an ADR. A new term or a hard-to-reverse decision goes through the `domain-modeling` skill. If the files do not exist, proceed without them.
 ```
 
-The `/correct` skill keeps its rule table in this same file under its own heading. Do not create a second rules file for it.
+The `/team-stack:correct` skill keeps its rule table in this same file under its own heading. Do not create a second rules file for it.
 
 ## Files from an earlier setup
 

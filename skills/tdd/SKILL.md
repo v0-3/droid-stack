@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # TDD
 
+A skill named in this file is a folder beside this one. Read `../<name>/SKILL.md` and follow it. A principle is `../principle-<name>/SKILL.md`.
+
 ## Tier
 
 The **test-by-risk-tier** principle skill decides whether this loop is required.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: keeps-existing-project-files
+expected_outcome: |
+  docs/agents/project.md is written with no placeholders. The existing AGENTS.md keeps every original line and gains one Agent skills block. The custom docs/agents/issue-tracker.md is not replaced.
+context:
+  scaffold_script: place-files.sh

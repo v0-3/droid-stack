@@ -1,0 +1,4 @@
+{
+  "name": "shop",
+  "scripts": { "test": "vitest run", "lint": "eslint .", "dev": "vite" }
+}

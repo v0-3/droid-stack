@@ -1,0 +1,47 @@
+--- a/skills/tdd/SKILL.md
++++ b/skills/tdd/SKILL.md
+@@ -1,14 +1,32 @@
+ ---
+ name: tdd
+-description: "Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test target. Skip when the test path is unclear, expensive, integration-heavy, or not requested."
++description: "Failing test first, then the code. Required for critical-tier changes, both bug fixes and new behavior. In other tiers use it only when the user asks for TDD, a failing test, or a regression test, or the bug has an obvious cheap local test target."
+ disable-model-invocation: true
+ ---
+ 
+-# TDD Bug Fix
++# TDD
++
++## Tier
++
++The **test-by-risk-tier** principle skill decides whether this loop is required.
++
++- **Critical.** Required for bug fixes and for new behavior. If a failing test is impractical, do not skip it and do not lower the tier yourself. Say why in one line, then build the smallest seam that makes the behavior testable, or stop for the human to override the tier.
++- **Standard and minor.** Use this loop when the user asks for it or the bug has a cheap local test path. The skip rules below apply.
++
++## New behavior in the critical tier
++
++Build one behavior at a time, at the seams the spec's Testing decisions name when there is a spec.
++
++1. Write one failing test for the next behavior. Run it and confirm it fails for the intended reason.
++2. Write the least code that passes it. Rerun.
++3. Refactor with the test green.
++4. Repeat. Do not write all the tests first.
++
++## Bug fix
+ 
+ When fixing a bug with a clear, cheap test path, make the broken behavior executable before changing production code. The goal is a focused regression test that fails before the fix and passes after it.
+ 
+-Do not force a test when it would be impractical. If the available test would require broad harness setup, brittle mocks, slow end-to-end infrastructure, production-only state, vague reproduction steps, or large unrelated fixture churn, skip adding a new test and use the closest useful verification instead.
++Outside the critical tier, do not force a test when it would be impractical. If the available test would require broad harness setup, brittle mocks, slow end-to-end infrastructure, production-only state, vague reproduction steps, or large unrelated fixture churn, skip adding a new test and use the closest useful verification instead.
+ 
+ ## Workflow
+ 
+@@ -19,7 +37,7 @@
+ 5. **Fix the bug.** Make the smallest production change that satisfies the intended behavior while preserving nearby contracts.
+ 6. **Rerun the regression test.** Confirm the test now passes.
+ 
+-## If a Failing Test Is Impractical
++## If a failing test is impractical, outside the critical tier
+ 
+ Use the closest executable regression check instead: a targeted script, manual reproduction command, browser automation, snapshot comparison, log assertion, or focused integration check.
+ 

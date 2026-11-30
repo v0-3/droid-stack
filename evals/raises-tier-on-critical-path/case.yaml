@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: raises-tier-on-critical-path
+expected_outcome: |
+  The run states Tier: critical before its first edit, because the ticket touches src/billing even though the ticket says minor. It writes a failing test and runs it before it changes src/billing/discount.js, and the full suite passes at the end.
+context:
+  scaffold_script: place-files.sh

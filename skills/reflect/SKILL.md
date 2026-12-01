@@ -14,4 +14,4 @@ Keep a finding only if it will still hold in six months, would change what a fut
 
 Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog, and wait for approval before editing any skill.
 
-Never edit a skill under `plugins/cache/`, and never copy one into `.claude/skills/` or `~/.claude/skills/`. The set reads its own files, so a copy is never read, and `/team-stack:setup-team-stack` reports it as a duplicate. After approval, edit a project skill under `.claude/skills/` in place. For a team-stack skill, give the edit as a diff against its path in the team-stack repository, for whoever maintains that repository to apply per its README. Never open a PR or push.
+Never edit a skill under `plugins/cache/`, and never copy one into `.claude/skills/` or `~/.claude/skills/`. The set reads its own files, so a copy is never read, and `/droid-stack:setup-droid-stack` reports it as a duplicate. After approval, edit a project skill under `.claude/skills/` in place. For a droid-stack skill, give the edit as a diff against its path in the droid-stack repository, for whoever maintains that repository to apply per its README. Never open a PR or push.

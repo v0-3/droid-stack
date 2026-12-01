@@ -1,0 +1,38 @@
+--- a/skills/droid-mode/scripts/worktree-audit.sh
++++ b/skills/droid-mode/scripts/worktree-audit.sh
+@@ -69,9 +69,17 @@
+ fi
+ [ -s "$prs" ] || echo "[]" > "$prs"
+ 
+-# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
+-slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
+-transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"
++# Transcripts dir: ~/.claude/projects/<slug>, where <slug> is a workspace path
++# with each "/" and "." turned into "-". A chat started in the main checkout
++# lands in the repo's folder, and one started inside a worktree lands in that
++# worktree's own folder, so the scan below reads both. It also tries the slug
++# with every other non-alphanumeric character turned into "-", so a path with
++# "_" or a space is not missed.
++projects="$HOME/.claude/projects"
++slugs_of() {
++	printf '%s\n' "$1" | sed 's#[/.]#-#g'
++	printf '%s\n' "$1" | sed 's#[^A-Za-z0-9]#-#g'
++}
+ now=$(date +%s)
+ 
+ echo "# base: $base"
+@@ -111,8 +119,12 @@
+ 	# Most recent chat whose transcript operated in this worktree. Match path
+ 	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
+ 	last="-"; last_ts=0
+-	if [ -d "$transcripts" ]; then
+-		f=$(rg -l -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null \
++	dirs=()
++	while read -r s; do
++		[ -d "$projects/$s" ] && dirs+=("$projects/$s")
++	done < <({ slugs_of "$main_wt"; slugs_of "$wt"; } | sort -u)
++	if [ ${#dirs[@]} -gt 0 ]; then
++		f=$(rg -l -e "${wt}/" -e "${wt}\"" "${dirs[@]}" 2>/dev/null \
+ 			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
+ 		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
+ 			last=$(fmt_day "$last_ts" 2>/dev/null); fi

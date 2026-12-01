@@ -2,8 +2,10 @@
 
 pstack is written for Cursor. Upstream runs it in Claude Code through an adapter file that every
 skill tells the agent to read once per session. This module applies that adapter's lexical rows
-to the text itself, so no skill needs the adapter. sync_upstream.py runs it on every markdown
-file copied from pstack, before the patches. Rewrites that need judgment are patches, not rules.
+to the text itself, so no skill needs the adapter. It also renames pstack's poteto-mode,
+poteto-help, and poteto-agent to droid-mode, droid-help, and droid-agent (RENAMES). The copy rules
+in upstream.lock.json rename their files. sync_upstream.py runs it on every markdown file copied
+from pstack, before the patches. Rewrites that need judgment are patches, not rules.
 
 LEFTOVER lists the Cursor names that must not survive. check.py fails on any of them, so a new
 upstream sentence with a Cursor name stops the sync until it gets a rule here or a patch.
@@ -11,10 +13,10 @@ upstream sentence with a Cursor name stops the sync until it gets a rule here or
 import json, re
 from pathlib import Path
 
-PLUGIN = "team-stack"  # the name in .claude-plugin/plugin.json. Plugin agents are called <plugin>:<agent>
+PLUGIN = "droid-stack"  # the name in .claude-plugin/plugin.json. Plugin agents are called <plugin>:<agent>
 PSTACK = json.loads((Path(__file__).resolve().parent.parent / "upstream.lock.json").read_text())["sources"]["pstack"]
 GUIDE = f"{PSTACK['repo']}/blob/{PSTACK['sha']}/{PSTACK['root']}/docs/guide/"
-HELP = "skills/poteto-help/"  # these files hand the user commands to type
+HELP = "skills/droid-help/"  # these files hand the user commands to type
 
 ADAPTER_LINE = re.compile(
     r"In Claude Code, read \[the Claude Code adapter\]\([^)]*\) once per session before you follow this skill\. "
@@ -26,7 +28,14 @@ RESOLVER = (
 )
 SLUG = "`~/.claude/projects/<slug>/` (`<slug>` is the workspace path with each `/` and `.` changed to `-`"
 
+# Links to upstream guide pages keep the upstream file names
+RENAMES = [
+    (r"(?<!docs/guide/\d\d-)poteto", "droid"),
+    (r"\bPoteto\b", "Droid"),
+]
+
 RULES = [
+    *RENAMES,
     # Agent frontmatter. Claude Code takes a model alias and an effort, and ignores is_background
     (r"(?m)^model: claude-(opus|fable|sonnet|haiku)-\d+-\d+-(low|medium|high|xhigh|max)(?:-fast)?$", r"model: \1\neffort: \2"),
     (r"(?m)^is_background: (?:true|false)\n", ""),
@@ -36,7 +45,7 @@ RULES = [
     (r"\ba Agent\b", "an Agent"),
     (r"\bAskQuestion\b", "AskUserQuestion"),
     (r"\bgeneralPurpose\b", "general-purpose"),
-    (r'subagent_type: "(poteto-agent|comment-sicko)"', rf'subagent_type: "{PLUGIN}:\1"'),
+    (r'subagent_type: "(droid-agent|comment-sicko)"', rf'subagent_type: "{PLUGIN}:\1"'),
     (r" with `run_in_background: true`", ""),
     (r"\btodolist tool\b", "todo list"),
     (r"\btodolist\b", "todo list"),
@@ -86,7 +95,7 @@ def rewrite(rel, text, names):
     """rel is the path inside the plugin. names is the set of skill folder names in the set.
 
     A SKILL.md that names another skill gets one line that says where that skill's file is, because
-    Claude Code's Skill tool refuses a slash-only skill. poteto-mode already carries that line.
+    Claude Code's Skill tool refuses a slash-only skill. droid-mode already carries that line.
     A file under HELP gets the plugin prefix on every skill command, because the user types what it shows.
     """
     text = ADAPTER_LINE.sub("", text)

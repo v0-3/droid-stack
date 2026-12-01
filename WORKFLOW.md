@@ -1,29 +1,29 @@
-# team-stack workflow
+# droid-stack workflow
 
-One page for developers and QA. Every command takes the plugin prefix `team-stack:`.
+One page for developers and QA. Every command takes the plugin prefix `droid-stack:`.
 
 ## Set up, once
 
-1. Install the plugin. Your lead gives you the one command or the marketplace entry. See `skills/setup-team-stack/references/install.md`.
-2. In the project, run `/team-stack:setup-team-stack`. The first person answers the team questions (tracker, stack and test commands, critical paths, labels) and commits `docs/agents/` and the `## Agent skills` block. Everyone after that only picks their models.
+1. Install the plugin. Your lead gives you the one command or the marketplace entry. See `skills/setup-droid-stack/references/install.md`.
+2. In the project, run `/droid-stack:setup-droid-stack`. The first person answers the team questions (tracker, stack and test commands, critical paths, labels) and commits `docs/agents/` and the `## Agent skills` block. Everyone after that only picks their models.
 3. Run it again any time. It adds what is missing and asks before it changes a file.
 
 ## The stages
 
 | # | Stage | You type | Owner | Goes in | Comes out |
 |---|---|---|---|---|---|
-| 1 | Grill the requirements | `/team-stack:grill-with-docs <idea>` | planning | An idea | Settled decisions in the chat, `GLOSSARY.md` terms, ADRs |
-| 2 | Spec | `/team-stack:to-spec` | planning | The same chat | A spec on the tracker, with confirmed test seams and tiers |
-| 3 | Tickets | `/team-stack:to-tickets` | planning | The same chat, or a spec reference | One ticket per PR: what to build, pass-or-fail acceptance criteria, tier, blockers |
-| 4 | Build | `/team-stack:poteto-mode <ticket>` | pstack | One ticket, in a fresh chat | Verified commits. The reply names the tier and shows the evidence |
-| 5 | Debug | `/team-stack:poteto-mode <symptom>. repro first` | pstack | A bug | A root-cause fix, with the repro failing before it and passing after |
-| 6 | PR and QA handoff | Happens at the end of stages 4 and 5. Or `/team-stack:poteto-mode open the pr` | pstack | A finished ticket | A PR, and one comment on the ticket with each criterion, its evidence, and how to run it. Label `ready-for-qa` |
+| 1 | Grill the requirements | `/droid-stack:grill-with-docs <idea>` | planning | An idea | Settled decisions in the chat, `GLOSSARY.md` terms, ADRs |
+| 2 | Spec | `/droid-stack:to-spec` | planning | The same chat | A spec on the tracker, with confirmed test seams and tiers |
+| 3 | Tickets | `/droid-stack:to-tickets` | planning | The same chat, or a spec reference | One ticket per PR: what to build, pass-or-fail acceptance criteria, tier, blockers |
+| 4 | Build | `/droid-stack:droid-mode <ticket>` | pstack | One ticket, in a fresh chat | Verified commits. The reply names the tier and shows the evidence |
+| 5 | Debug | `/droid-stack:droid-mode <symptom>. repro first` | pstack | A bug | A root-cause fix, with the repro failing before it and passing after |
+| 6 | PR and QA handoff | Happens at the end of stages 4 and 5. Or `/droid-stack:droid-mode open the pr` | pstack | A finished ticket | A PR, and one comment on the ticket with each criterion, its evidence, and how to run it. Label `ready-for-qa` |
 | 7 | QA | The tester checks each criterion, starting from the handoff comment | QA | A ticket labeled `ready-for-qa` | A pass stated on the ticket, or the ticket sent back with the criterion that failed |
-| 8 | Land | `/team-stack:poteto-mode babysit this pr` gets CI and review threads clear. After QA passes, `/team-stack:poteto-mode land the stack`, or merge by hand | pstack | A PR that passed QA | A merged PR and a closed ticket |
+| 8 | Land | `/droid-stack:droid-mode babysit this pr` gets CI and review threads clear. After QA passes, `/droid-stack:droid-mode land the stack`, or merge by hand | pstack | A PR that passed QA | A merged PR and a closed ticket |
 
 Keep stages 1 to 3 in one chat so the decisions stay in context. Start a fresh chat for each ticket. Skip the spec when the work fits one session. Skip the tickets when the change is one or two files.
 
-The build already strips slop and comments before the PR. For a second review of a diff, `/team-stack:interrogate` has other models try to break it, and `/team-stack:blast-radius` looks for breakage outside it.
+The build already strips slop and comments before the PR. For a second review of a diff, `/droid-stack:interrogate` has other models try to break it, and `/droid-stack:blast-radius` looks for breakage outside it.
 
 ## How one stage feeds the next
 
@@ -41,7 +41,7 @@ The build already strips slop and comments before the PR. For a second review of
 | **standard** | New features and non-trivial changes outside critical paths | Tests with or after the code, for the main behavior and the key edge cases |
 | **minor** | Copy, styling, config, small refactors, low-risk bug fixes | No new tests. The existing suite runs. A regression test only for a bug fix where it is cheap |
 
-- `/team-stack:to-tickets` suggests the tier on each ticket, as a `Tier` section and a `tier:` label, so QA sees it from the start.
+- `/droid-stack:to-tickets` suggests the tier on each ticket, as a `Tier` section and a `tier:` label, so QA sees it from the start.
 - The build states `Tier: <tier>, <reason>` in one line before its first edit and keeps going. To override, reply with the tier you want.
 - Unsure between two tiers, the higher one wins. One critical file makes the whole change critical.
 - Every tier runs the full suite before done.
@@ -49,19 +49,19 @@ The build already strips slop and comments before the PR. For a second review of
 ## For QA
 
 - Filter the tracker by `ready-for-qa`. The tier label tells you how much automated coverage to expect.
-- To drive the app the way the agents do, use the project's `/verify-<app>` skill. If the project has none, ask for `/team-stack:create-verification-skill`.
-- A criterion that fails sends the ticket back. Comment with what you saw, untick the criterion, and move the label from `ready-for-qa` back to `ready-for-agent`. The developer reruns `/team-stack:poteto-mode <ticket>`, which continues on the same PR and hands off again.
+- To drive the app the way the agents do, use the project's `/verify-<app>` skill. If the project has none, ask for `/droid-stack:create-verification-skill`.
+- A criterion that fails sends the ticket back. Comment with what you saw, untick the criterion, and move the label from `ready-for-qa` back to `ready-for-agent`. The developer reruns `/droid-stack:droid-mode <ticket>`, which continues on the same PR and hands off again.
 - QA comes before the merge. When every criterion passes, say so on the ticket, and the developer lands the PR.
 
 ## Spend and parallel work
 
-- A small, obvious edit needs no `/team-stack:poteto-mode`. The mode spends extra tokens on subagents and review panels, so keep it for work where a wrong change costs something.
-- To spend less, rerun `/team-stack:setup-team-stack` and pick a smaller budget.
+- A small, obvious edit needs no `/droid-stack:droid-mode`. The mode spends extra tokens on subagents and review panels, so keep it for work where a wrong change costs something.
+- To spend less, rerun `/droid-stack:setup-droid-stack` and pick a smaller budget.
 - Two tickets at once need two worktrees. Agents in one checkout fight over the files, the ports, and the build output.
-- Hand a queue to autopilot (`/team-stack:poteto-mode autopilot these tickets, but don't merge`) only after you have watched one such ticket built, and when every criterion can be checked by a command or the project's `/verify-<app>` skill.
+- Hand a queue to autopilot (`/droid-stack:droid-mode autopilot these tickets, but don't merge`) only after you have watched one such ticket built, and when every criterion can be checked by a command or the project's `/verify-<app>` skill.
 
 ## When you are stuck
 
-- `/team-stack:poteto-help <question>` picks the skill for a situation.
-- `/team-stack:how`, `/team-stack:why`, and `/team-stack:teach` explain code before anyone changes it.
-- A fork you could settle by running something gets a prototype, not a meeting: `/team-stack:poteto-mode prototype a few options for <thing>`.
+- `/droid-stack:droid-help <question>` picks the skill for a situation.
+- `/droid-stack:how`, `/droid-stack:why`, and `/droid-stack:teach` explain code before anyone changes it.
+- A fork you could settle by running something gets a prototype, not a meeting: `/droid-stack:droid-mode prototype a few options for <thing>`.

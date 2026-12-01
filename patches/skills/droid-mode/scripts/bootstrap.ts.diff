@@ -1,0 +1,11 @@
+--- a/skills/droid-mode/scripts/bootstrap.ts
++++ b/skills/droid-mode/scripts/bootstrap.ts
+@@ -11,7 +11,7 @@
+ );
+ const installKeyPath = join(
+   nodeModulesDirectory,
+-  ".poteto-mode-tools-install-key"
++  ".droid-mode-tools-install-key"
+ );
+ 
+ function currentInstallKey(): string {

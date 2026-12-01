@@ -1,0 +1,78 @@
+--- a/skills/droid-mode/SKILL.md
++++ b/skills/droid-mode/SKILL.md
+@@ -8,7 +8,7 @@
+ 
+ # Droid mode
+ 
+-Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `droid-agent` prompt.
++Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `droid-agent` prompt. To run one, read that file and follow it, because the Skill tool refuses a slash-only skill. The user types one as `/droid-stack:<name>`.
+ 
+ ## Non-negotiables
+ 
+@@ -17,14 +17,20 @@
+ The remaining triggers live only here:
+ 
+ - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
+-- Starting any agent, whether an Agent subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `droid-agent`.
++- A ticket or spec reference (issue number, URL, or `.scratch/` path) → fetch it per `docs/agents/issue-tracker.md` before anything else. Its What to build is the goal, its acceptance criteria are the done check, and its `## Tier` section is the proposed tier. Its Decisions section binds the build. When it names a Parent, fetch that too, and the parent's Implementation decisions, Testing decisions, and Out of scope bind the build as well. One ticket per run, except under an Autopilot playbook, which gives each ticket its own owner.
++- Starting a ticket → claim it with the Start a ticket operation in `docs/agents/issue-tracker.md`. Each blocker must be closed or ready for QA. Otherwise name the blocker and stop. A blocker that is ready for QA and not merged has an open PR, linked in its handoff comment. Base this ticket's branch and PR on that PR's branch.
++- A ticket that already has a handoff comment → it came back from QA. Check out the PR that comment links. The criteria that later comments report as failing are the work. Push to the same PR and run **QA handoff** again. Do not open a second PR.
++- Any change to code that ships → before the first edit, read `docs/agents/project.md` for the commands and the critical paths, then state `Tier: <tier>, <reason>` on one line per the **test-by-risk-tier** principle skill and proceed.
++- A project whose code host is GitLab (`Host: gitlab` in `docs/agents/project.md`) → a PR is a merge request. Wherever a playbook says `gh pr`, use the `glab mr` command from `references/gitlab.md`.
++- Requirements that are not settled, or work that spans several PRs and has no tickets yet → the **Multi-phase plan** playbook, which hands planning to the **grill-with-docs**, **to-spec**, and **to-tickets** skills. Work that already has tickets skips it. So does an unattended run, which cannot interview and routes by the Playbooks section.
++- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `droid-agent`. When the work has them, the kickoff also names the tier and what it requires, the ticket reference, and the code host. A delegate builds to the tier in its kickoff. It reports a critical path the tier missed and does not reclassify.
+ - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
+ - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
+ - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
+-- Before commit → `/deslop` from the `cursor-team-kit` plugin. Before review → **no-comments**.
+-- Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
++- Before commit → **deslop**. Before review → **no-comments**.
++- Shipping UI / IDE / CLI → **control-ui** or **control-cli**, or the project's `verify-*` skill when it has one.
+ - A number you measured → **benchmark-checklist**.
+-- PR status → the **Babysit** playbook, not Cursor's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
++- PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
+ - Bot review comments → judge each on its merits.
+ - Long or unattended work → **show-me-your-work**.
+ 
+@@ -61,6 +67,7 @@
+ - **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
+ - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
+ - **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
++- **Test by Risk Tier.** Before planning or writing tests for a change, or giving a ticket a tier. Pick critical, standard, or minor and let it set the testing effort. Unsure between two, take the higher.
+ 
+ **Delegation**
+ 
+@@ -85,19 +92,19 @@
+ 
+ **Use `subagent_type: "droid-stack:droid-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/droid-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it.
+ 
+-**Defaults for every `Agent` call.** `run_in_background: true`, agent mode (readonly strips MCP), file pointers not inlined context, and an explicit model per role, Project workers included. `/setup-pstack` writes `~/.claude/rules/pstack-models.md`, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn `general-purpose`, because `droid-agent` defaults to Opus 5.5. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `/setup-pstack`.
++**Defaults for every `Agent` call.** File pointers not inlined context, and an explicit `model` and `effort` per role. `/setup-droid-stack` writes `~/.claude/rules/pstack-models.md`, which Claude Code loads into every session. Its per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A line is `<model> <effort>`, so `opus high` is `model: "opus"` and `effort: "high"`. A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model`. `droid-agent` then inherits the parent's model, and its effort too when you pass none. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `/setup-droid-stack`.
+ 
+ - Code, prose, and judgment: `opus xhigh`.
+ - Trivial mechanical edits: `opus high`.
+-- Diverse review and design panels: one runner each on `fable high`, `opus high`, and `gemini-4-neon-xhigh`.
++- Diverse review and design panels: one runner each on `fable high`, `opus high`, and `inherit-parent`.
+ 
+ **Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
+ 
+-**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The `/setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Opus 5.5 always runs its `-fast` slug. Verification always runs on the `swarm workers` model, `opus high` by default. A Gemini seat runs at `gemini-4-neon-xhigh` unless its line names another level. If the Agent tool rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.
++**Match the model to the job.** Start from the role's line or default, keep its model, and set the effort level the job needs. The `/setup-droid-stack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Verification always runs on the `swarm workers` model, `opus high` by default. If the Agent tool rejects a `model` or `effort` value, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then omit `model`. Say so.
+ 
+-You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
++You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another model.
+ 
+-**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
++**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs. Resume it with `SendMessage` to its agent ID. Without that tool, spawn a fresh one and paste the earlier result into its brief.
+ 
+ ## Writing the reply
+ 
+@@ -105,6 +112,6 @@
+ 
+ ## Playbooks
+ 
+-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todo list first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
++Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todo list first, or into your reply when the session has no todo tool. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
+ 
+-Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.
++Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR, QA handoff.

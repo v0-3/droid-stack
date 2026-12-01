@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the vendored part of team-stack from the pinned upstream commits.
+"""Rebuild the vendored part of droid-stack from the pinned upstream commits.
 
     python3 scripts/sync_upstream.py                 clone the pinned commits, rebuild, check
     python3 scripts/sync_upstream.py --cursor-plugins DIR --mattpocock DIR
@@ -77,7 +77,7 @@ def main():
     is_local = lambda rel: any(Path(rel) == l or l in Path(rel).parents for l in local)
     local_checkouts = {"https://github.com/cursor/plugins": args.cursor_plugins,
                        "https://github.com/mattpocock/skills": args.mattpocock}
-    cache = Path(tempfile.gettempdir()) / "team-stack-upstream"
+    cache = Path(tempfile.gettempdir()) / "droid-stack-upstream"
     cache.mkdir(exist_ok=True)
     src = {}
     for name, s in lock["sources"].items():

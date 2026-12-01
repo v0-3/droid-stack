@@ -1,16 +1,16 @@
 ---
 name: to-tickets
-description: "Planning stage 3. Break a spec, a plan, or the current conversation into tracer-bullet tickets, each with pass-or-fail acceptance criteria, its blocking tickets, and a suggested testing tier, and publish them to the project tracker. Use for /team-stack:to-tickets, and for any plan that spans several PRs."
+description: "Planning stage 3. Break a spec, a plan, or the current conversation into tracer-bullet tickets, each with pass-or-fail acceptance criteria, its blocking tickets, and a suggested testing tier, and publish them to the project tracker. Use for /droid-stack:to-tickets, and for any plan that spans several PRs."
 disable-model-invocation: true
 ---
 
 # To tickets
 
-Break the work into tickets. One ticket is one vertical slice, one PR, and one fresh `/team-stack:poteto-mode` session. This skill owns the breakdown. It does not build.
+Break the work into tickets. One ticket is one vertical slice, one PR, and one fresh `/droid-stack:droid-mode` session. This skill owns the breakdown. It does not build.
 
-A change of one or two files with an obvious approach needs no tickets. Say so and point to `/team-stack:poteto-mode`.
+A change of one or two files with an obvious approach needs no tickets. Say so and point to `/droid-stack:droid-mode`.
 
-Read `docs/agents/project.md` and `docs/agents/issue-tracker.md` first. If either is missing, tell the user to run `/team-stack:setup-team-stack` and stop.
+Read `docs/agents/project.md` and `docs/agents/issue-tracker.md` first. If either is missing, tell the user to run `/droid-stack:setup-droid-stack` and stop.
 
 ## Process
 
@@ -18,7 +18,7 @@ Read `docs/agents/project.md` and `docs/agents/issue-tracker.md` first. If eithe
 
 Work from the conversation. If the user passed a spec path, an issue number, or a URL, fetch it per `docs/agents/issue-tracker.md` and read the body and comments. Explore the code if you have not. Use `GLOSSARY.md` terms in titles and bodies and respect the ADRs for the area.
 
-An open question that a run can settle is not a ticket. Settle it first per `../poteto-mode/playbooks/prototype.md`. Ask the user only for a product or preference call.
+An open question that a run can settle is not a ticket. Settle it first per `../droid-mode/playbooks/prototype.md`. Ask the user only for a product or preference call.
 
 ### 2. Slice
 
@@ -60,4 +60,4 @@ The local file adds a `# <NN>: <title>` heading and a `Status: ready-for-agent` 
 
 Leave out file paths and code, with the same prototype-snippet exception as the spec.
 
-**Reply:** the ticket references in dependency order with tier and blockers, which can start now, and the next step for the user to type: `/team-stack:poteto-mode <ticket>` in a fresh session per ticket, blockers first. For the whole unblocked set at once, `/team-stack:poteto-mode autopilot these tickets, but don't merge`.
+**Reply:** the ticket references in dependency order with tier and blockers, which can start now, and the next step for the user to type: `/droid-stack:droid-mode <ticket>` in a fresh session per ticket, blockers first. For the whole unblocked set at once, `/droid-stack:droid-mode autopilot these tickets, but don't merge`.

@@ -6,13 +6,14 @@
   - every "the **name** skill" and `../name/SKILL.md` reference resolves to a skill here
   - no file names a skill or setup command that the merged set does not ship
   - no file under skills/ or agents/ still uses a Cursor name (scripts/claude_code_names.py LEFTOVER)
+  - no file under skills/ or agents/ still uses pstack's poteto names (scripts/claude_code_names.py RENAMES)
   - every link to the upstream repository names the commit pinned in upstream.lock.json
-  - every skill command in skills/poteto-help/ carries the plugin prefix
+  - every skill command in skills/droid-help/ carries the plugin prefix
 """
 import re, sys
 from pathlib import Path
 
-from claude_code_names import HELP, LEFTOVER, PLUGIN, PSTACK, typed_command
+from claude_code_names import HELP, LEFTOVER, PLUGIN, PSTACK, RENAMES, typed_command
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
@@ -34,19 +35,19 @@ for n in sorted(names):
         fails.append(f"skills/{n}/SKILL.md: no description")
 
 GONE = {
-    r"/setup-pstack\b(?! and)": "use /setup-team-stack",
-    r"setup-matt-pocock-skills`?(?! left| and|\.)": "use /setup-team-stack",
+    r"/setup-pstack\b(?! and)": "use /setup-droid-stack",
+    r"setup-matt-pocock-skills`?(?! left| and|\.)": "use /setup-droid-stack",
     r"`cursor-team-kit` plugin \(|from the `cursor-team-kit` plugin|from `cursor-team-kit`": "deslop, control-ui, control-cli are bundled",
-    r"/implement\b|implement-spec": "implementation is /poteto-mode",
-    r"/pstack:|\bpstack:(poteto-agent|comment-sicko)": "the plugin prefix is team-stack:",
+    r"/implement\b|implement-spec": "implementation is /droid-mode",
+    r"/pstack:|\bpstack:(droid-agent|comment-sicko)": "the plugin prefix is droid-stack:",
     r"\]\((?:\.\./)+docs/guide/": "the pstack guide is not vendored",
     r"\b(make-bot-ui|ketchup-video|automate-me)\b|/statechart\b|formal-verification-skill": "this skill was dropped from the set",
     r"Custom Mode|/add-plugin": "Cursor-only wording, and this set targets Claude Code",
     r"\bcreate-skill\b": "Cursor built-in, absent in Claude Code",
     re.escape(PSTACK["repo"].split("//")[1]) + rf"/(?:blob|tree)/(?!{PSTACK['sha']}/)": "link the commit pinned in upstream.lock.json",
 }
-ALLOW_GONE = {"skills/setup-team-stack/SKILL.md", "skills/setup-team-stack/references/install.md",
-              "skills/setup-team-stack/references/project-files.md"}
+ALLOW_GONE = {"skills/setup-droid-stack/SKILL.md", "skills/setup-droid-stack/references/install.md",
+              "skills/setup-droid-stack/references/project-files.md"}
 docs = [p for d in ("skills", "agents") for p in (ROOT / d).rglob("*.md")]
 docs += [p for p in ROOT.glob("*.md")]
 for p in docs:
@@ -79,6 +80,9 @@ for p in docs:
 # Cursor names. pstack is written for Cursor, and nothing here maps its names at run time, so
 # none may survive the sync.
 leftover = re.compile("|".join(f"(?:{p})" for p in LEFTOVER), re.M)
+old_name = re.compile("|".join(p for p, _ in RENAMES))
+ALLOW_OLD_NAME = {"skills/setup-droid-stack/scripts/doctor.sh",  # these look for pstack installed beside this set
+                  "skills/setup-droid-stack/references/install.md"}
 scanned = 0
 for p in sorted(q for d in ("skills", "agents") for q in (ROOT / d).rglob("*") if q.is_file()):
     rel = p.relative_to(ROOT).as_posix()
@@ -93,6 +97,9 @@ for p in sorted(q for d in ("skills", "agents") for q in (ROOT / d).rglob("*") i
         m = leftover.search(line)
         if m:
             fails.append(f"{rel}:{i}: Cursor name {m.group(0)!r}. Add a rule to scripts/claude_code_names.py or patch the file")
+        m = rel not in ALLOW_OLD_NAME and old_name.search(line)
+        if m:
+            fails.append(f"{rel}:{i}: pstack name {m.group(0)!r}. This set says droid. Add a rule to RENAMES in scripts/claude_code_names.py or patch the file")
 
 for f in fails:
     print("FAIL", f)

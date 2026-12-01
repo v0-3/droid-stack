@@ -1,11 +1,11 @@
 ---
-tags: [team-stack]
+tags: [droid-stack]
 max_turns: 80
 timeout_seconds: 1800
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent]
 ---
 
-/team-stack:poteto-mode .scratch/promo/issues/01-cap-discount.md
+/droid-stack:droid-mode .scratch/promo/issues/01-cap-discount.md
 
 There is no git remote here, so stop before opening a PR.
 

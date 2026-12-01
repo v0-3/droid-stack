@@ -28,13 +28,33 @@
         "statechart",
         "automate-me",
         "create-formal-verification-skill",
-        "maintain-formal-verification-skill"
+        "maintain-formal-verification-skill",
+        "poteto-mode",
+        "poteto-help"
       ]
     },
     {
       "source": "pstack",
       "from": "agents",
-      "to": "agents"
+      "to": "agents",
+      "exclude": [
+        "poteto-agent.md"
+      ]
+    },
+    {
+      "source": "pstack",
+      "from": "skills/poteto-mode",
+      "to": "skills/droid-mode"
+    },
+    {
+      "source": "pstack",
+      "from": "skills/poteto-help",
+      "to": "skills/droid-help"
+    },
+    {
+      "source": "pstack",
+      "from": "agents/poteto-agent.md",
+      "to": "agents/droid-agent.md"
     },
     {
       "source": "pstack",
@@ -74,17 +94,17 @@
     {
       "source": "mattpocock-skills",
       "from": "skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md",
-      "to": "skills/setup-team-stack/references/tracker-github.md"
+      "to": "skills/setup-droid-stack/references/tracker-github.md"
     },
     {
       "source": "mattpocock-skills",
       "from": "skills/engineering/setup-matt-pocock-skills/issue-tracker-gitlab.md",
-      "to": "skills/setup-team-stack/references/tracker-gitlab.md"
+      "to": "skills/setup-droid-stack/references/tracker-gitlab.md"
     },
     {
       "source": "mattpocock-skills",
       "from": "skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md",
-      "to": "skills/setup-team-stack/references/tracker-local.md"
+      "to": "skills/setup-droid-stack/references/tracker-local.md"
     },
     {
       "source": "mattpocock-skills",
@@ -93,18 +113,18 @@
     }
   ],
   "local": [
-    "skills/setup-team-stack/SKILL.md",
-    "skills/setup-team-stack/scripts",
-    "skills/setup-team-stack/references/project-files.md",
-    "skills/setup-team-stack/references/install.md",
+    "skills/setup-droid-stack/SKILL.md",
+    "skills/setup-droid-stack/scripts",
+    "skills/setup-droid-stack/references/project-files.md",
+    "skills/setup-droid-stack/references/install.md",
     "skills/grill-with-docs",
     "skills/domain-modeling/SKILL.md",
     "skills/to-spec",
     "skills/to-tickets",
     "skills/principle-test-by-risk-tier",
-    "skills/setup-team-stack/references/models.md",
-    "skills/poteto-mode/playbooks/qa-handoff.md",
-    "skills/poteto-mode/references/gitlab.md"
+    "skills/setup-droid-stack/references/models.md",
+    "skills/droid-mode/playbooks/qa-handoff.md",
+    "skills/droid-mode/references/gitlab.md"
   ],
   "adapted": [
     {
@@ -141,7 +161,7 @@
       "sha256": "d952e2e773ace0bf72e06356d37e375f06e7e89c6071668699b3f6dffb3543c1"
     },
     {
-      "path": "skills/setup-team-stack/SKILL.md",
+      "path": "skills/setup-droid-stack/SKILL.md",
       "source": "mattpocock-skills",
       "from": [
         "skills/engineering/setup-matt-pocock-skills/SKILL.md",
@@ -159,7 +179,7 @@
       "sha256": "98e0ed1acc5410fd23ed52cc399346c7c3f83f9f6f7068f8cc52d95ff84ab653"
     },
     {
-      "path": "skills/setup-team-stack/references/models.md",
+      "path": "skills/setup-droid-stack/references/models.md",
       "source": "pstack",
       "from": [
         "skills/setup-pstack/SKILL.md",

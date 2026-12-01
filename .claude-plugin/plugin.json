@@ -1,6 +1,6 @@
 {
-  "name": "team-stack",
+  "name": "droid-stack",
   "description": "One skillset for developers and QA: grill, spec, and ticket the work, then build, review, and hand off with pstack. Testing effort follows a risk tier.",
   "author": { "name": "YOUR TEAM" },
-  "keywords": ["planning", "tickets", "pstack", "poteto-mode", "tdd", "qa"]
+  "keywords": ["planning", "tickets", "pstack", "droid-mode", "tdd", "qa"]
 }

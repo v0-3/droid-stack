@@ -1,10 +1,10 @@
 {
-  "name": "team-stack",
+  "name": "droid-stack",
   "owner": { "name": "YOUR TEAM" },
   "description": "The team's merged skillset for Claude Code.",
   "plugins": [
     {
-      "name": "team-stack",
+      "name": "droid-stack",
       "source": "./",
       "description": "Planning skills (grill, spec, tickets) and pstack (build, debug, review, ship) as one set with a tiered testing policy."
     }

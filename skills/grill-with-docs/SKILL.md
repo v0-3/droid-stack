@@ -1,6 +1,6 @@
 ---
 name: grill-with-docs
-description: "Planning stage 1. Interview the user about a plan or design until every decision is settled, and write the glossary and ADRs as terms and decisions resolve. Use for /team-stack:grill-with-docs, before /team-stack:to-spec or /team-stack:to-tickets."
+description: "Planning stage 1. Interview the user about a plan or design until every decision is settled, and write the glossary and ADRs as terms and decisions resolve. Use for /droid-stack:grill-with-docs, before /droid-stack:to-spec or /droid-stack:to-tickets."
 disable-model-invocation: true
 ---
 
@@ -29,7 +29,7 @@ Wait for the answers. Then recompute the frontier and ask the next round. A ques
 ## Who settles what
 
 - **Facts are yours.** Anything the code, the tracker, or a tool can answer, look up. Send a fresh subagent for a lookup that would flood this context, and keep asking the questions that do not depend on it.
-- **A fork a run can settle is a fact.** Layout, timing, feasibility, which approach behaves better: build the throwaway per `../poteto-mode/playbooks/prototype.md` and bring back the evidence with a recommendation. Do not ask the user to guess.
+- **A fork a run can settle is a fact.** Layout, timing, feasibility, which approach behaves better: build the throwaway per `../droid-mode/playbooks/prototype.md` and bring back the evidence with a recommendation. Do not ask the user to guess.
 - **Decisions are the user's.** Product behavior, scope, priority, and preference go to the user, and you wait. Never answer these yourself.
 
 ## Done
@@ -38,8 +38,8 @@ The session is done when the frontier is empty and the user confirms the underst
 
 Then name the next step for the user to type, in this same conversation so the decisions stay in context:
 
-- Work that spans several sessions: `/team-stack:to-spec`, then `/team-stack:to-tickets`.
-- Work that fits one session but several PRs: `/team-stack:to-tickets`.
-- One small change: `/team-stack:poteto-mode` with the goal and the done check.
+- Work that spans several sessions: `/droid-stack:to-spec`, then `/droid-stack:to-tickets`.
+- Work that fits one session but several PRs: `/droid-stack:to-tickets`.
+- One small change: `/droid-stack:droid-mode` with the goal and the done check.
 
 **Reply:** the decisions settled, as a short list. Glossary terms added or changed. ADRs written. Anything still open and who owns it.

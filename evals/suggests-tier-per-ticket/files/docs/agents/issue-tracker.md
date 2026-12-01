@@ -19,7 +19,7 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 
 Read the file at the referenced path. The user will normally pass the path or the issue number directly.
 
-## Team-stack operations
+## Droid-stack operations
 
 - **Blocking**: the ticket's `## Blocked by` section lists ticket numbers. A ticket is unblocked when every file it lists is `done`.
 - **Start a ticket**: a ticket can start when every blocker is `done` or `ready-for-qa`. Set `Status: claimed`, and save before any work.

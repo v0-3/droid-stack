@@ -31,15 +31,36 @@ for f in skills/poteto-mode/playbooks/feature.md skills/poteto-mode/playbooks/bu
 done
 
 # 2. Other copies of the same skills. Two copies give contradictory instructions.
-for base in "$HOME_DIR/.claude/plugins" "$HOME_DIR/.claude/skills" .claude/skills; do
+copies() {
+  find "$1" -type f \( -path '*/poteto-mode/SKILL.md' -o -path '*/to-tickets/SKILL.md' \
+    -o -path '*/setup-pstack/SKILL.md' -o -path '*/setup-matt-pocock-skills/SKILL.md' \) 2>/dev/null
+}
+is_team_stack() { grep -qs '"name"[[:space:]]*:[[:space:]]*"team-stack"' "$1/.claude-plugin/plugin.json"; }
+
+# Plugins count only when installed and enabled. ~/.claude/plugins also keeps old cached versions
+# and marketplace catalogs, which Claude Code does not load.
+TAB=$(printf '\t')
+if plugins=$(claude plugin list --json 2>/dev/null); then
+  printf '%s\n' "$plugins" | tr '{},' '\n\n\n' | awk '
+    function val(s) { sub(/^[^:]*:[[:space:]]*"?/, "", s); sub(/"?[[:space:]]*$/, "", s); return s }
+    function emit() { if (on == "true" && path != "") print id "\t" path; id = on = path = "" }
+    /"id"[[:space:]]*:/ { emit(); id = val($0) }
+    /"enabled"[[:space:]]*:/ { on = val($0) }
+    /"installPath"[[:space:]]*:/ { path = val($0) }
+    END { emit() }' |
+  while IFS="$TAB" read -r id path; do
+    is_team_stack "$path" && continue
+    [ -n "$(copies "$path" | head -n 1)" ] && say manual duplicate "plugin $id at $path"
+  done
+else
+  say manual plugins "claude plugin list --json failed, so other copies of pstack or mattpocock-skills were not checked. Run it and fix what it reports"
+fi
+for base in "$HOME_DIR/.claude/skills" .claude/skills; do
   [ -d "$base" ] || continue
-  find "$base" -type f \( -path '*/poteto-mode/SKILL.md' -o -path '*/to-tickets/SKILL.md' \
-    -o -path '*/setup-pstack/SKILL.md' -o -path '*/setup-matt-pocock-skills/SKILL.md' \) 2>/dev/null |
-  while IFS= read -r p; do
+  copies "$base" | while IFS= read -r p; do
     real=$(cd "$(dirname "$p")" && pwd -P)
     case "$real" in "$ROOT"/*) continue ;; esac
-    proot=$(cd "$real/../.." && pwd -P)
-    grep -qs '"name"[[:space:]]*:[[:space:]]*"team-stack"' "$proot/.claude-plugin/plugin.json" && continue
+    is_team_stack "$(cd "$real/../.." && pwd -P)" && continue
     say manual duplicate "$p"
   done
 done
@@ -112,6 +133,10 @@ for t in "$host" "$type"; do
     say manual "$cli" "installed but not signed in. Run: $cli auth login"
   fi
 done
+if [ "$host" = github ]; then
+  command -v bun >/dev/null 2>&1 && say ok bun installed ||
+    say manual bun "not installed. The Babysit and Shipping playbooks watch pull requests with it"
+fi
 case "$type" in
   github|gitlab)
     cli=gh; [ "$type" = gitlab ] && cli=glab

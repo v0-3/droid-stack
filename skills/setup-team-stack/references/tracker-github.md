@@ -30,7 +30,7 @@ Read it as in **Read an issue** above.
 
 Label strings come from the table in `docs/agents/project.md`.
 
-- **Start a ticket**: confirm it has no open blocker (see **Count open blockers**), then `gh issue edit <n> --add-assignee @me`.
+- **Start a ticket**: a ticket can start when every blocker is closed, or is still open and carries the ready-for-qa label (see **Count open blockers**). Then `gh issue edit <n> --add-assignee @me`.
 - **Tier**: `gh issue edit <n> --add-label "<tier label>"`. One tier label per ticket. Remove the old one when the tier changes.
 - **Link the PR**: end the PR body with `Closes #<n>`, so the merge closes the ticket.
 - **QA handoff**: `gh issue comment <n> --body-file <file>`, then `gh issue edit <n> --add-label "<ready-for-qa label>" --remove-label "<ready-for-agent label>"`.

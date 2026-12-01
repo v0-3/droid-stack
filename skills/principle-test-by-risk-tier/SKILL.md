@@ -17,8 +17,10 @@ Testing effort follows the cost of a wrong change, not the size of the diff.
 - Classify by what the change touches, not by its title. One critical file makes the whole change critical.
 - Unsure between two tiers, take the higher.
 - A refactor is minor only when an existing check already exercises the code that moves. Otherwise it is standard, and the characterization test comes first.
+- A change that preserves behavior on a critical path is still critical. Behavior that stays the same has no failing test, so its first step is a characterization test that passes before the change and after it.
+- A bug fix gets a regression test. Critical writes it first and sees it fail. Standard adds it with the fix, or uses the closest executable check when the **tdd** skill calls a test impractical. Minor adds one only where it is cheap.
 - State the tier once, before the first edit, on one line: `Tier: <tier>, <reason>`. Then proceed. Do not wait for an answer. A human overrides by naming a tier, and the override holds for the task.
-- A ticket's `Tier:` line is a proposal. Confirm it or adjust it, and say which. Raise it freely. Lower it only with the reason on that line.
+- A ticket's `## Tier` section is a proposal. Confirm it or adjust it, and say which. Raise it freely. Lower it only with the reason on that line.
 - Every tier runs the project's test command before done. The tier sets which new tests exist, never whether the suite is green.
 - With no `docs/agents/project.md`, classify from the table alone and tell the user once to run `/team-stack:setup-team-stack`.
 

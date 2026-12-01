@@ -8,9 +8,13 @@ file copied from pstack, before the patches. Rewrites that need judgment are pat
 LEFTOVER lists the Cursor names that must not survive. check.py fails on any of them, so a new
 upstream sentence with a Cursor name stops the sync until it gets a rule here or a patch.
 """
-import re
+import json, re
+from pathlib import Path
 
 PLUGIN = "team-stack"  # the name in .claude-plugin/plugin.json. Plugin agents are called <plugin>:<agent>
+PSTACK = json.loads((Path(__file__).resolve().parent.parent / "upstream.lock.json").read_text())["sources"]["pstack"]
+GUIDE = f"{PSTACK['repo']}/blob/{PSTACK['sha']}/{PSTACK['root']}/docs/guide/"
+HELP = "skills/poteto-help/"  # these files hand the user commands to type
 
 ADAPTER_LINE = re.compile(
     r"In Claude Code, read \[the Claude Code adapter\]\([^)]*\) once per session before you follow this skill\. "
@@ -44,6 +48,8 @@ RULES = [
     (r"\.cursor/skills/", ".claude/skills/"),
     (r"~/\.cursor/plugins/", "~/.claude/plugins/"),
     (r"\.cursor-plugin/plugin\.json", ".claude-plugin/plugin.json"),
+    # The guide is not vendored. Its links go to the upstream copy at the pinned commit
+    (r"\]\((?:\.\./)+docs/guide/", "](" + GUIDE),
     # Transcripts
     (r"the active workspace's `agent-transcripts/` directory \(the system prompt names (?:the|this) path\)",
      "this workspace's transcript folder, " + SLUG + ")"),
@@ -71,11 +77,17 @@ LEFTOVER = [
 ]
 
 
+def typed_command(names):
+    """Matches a skill written as a bare slash command, such as `/tdd`, and not a path such as `../tdd/SKILL.md`."""
+    return re.compile(r"(?<![\w/.:-])/(" + "|".join(sorted(names, key=len, reverse=True)) + r")(?![\w-])")
+
+
 def rewrite(rel, text, names):
     """rel is the path inside the plugin. names is the set of skill folder names in the set.
 
     A SKILL.md that names another skill gets one line that says where that skill's file is, because
     Claude Code's Skill tool refuses a slash-only skill. poteto-mode already carries that line.
+    A file under HELP gets the plugin prefix on every skill command, because the user types what it shows.
     """
     text = ADAPTER_LINE.sub("", text)
     for pattern, repl in RULES:
@@ -91,4 +103,6 @@ def rewrite(rel, text, names):
             head = re.search(r"^# .*\n\n", text, flags=re.M)
             at = head.end() if head else re.match(r"\A---\n.*?\n---\n\n?", text, flags=re.S).end()
             text = text[:at] + RESOLVER + text[at:]
+    if rel.startswith(HELP):
+        text = typed_command(names).sub(rf"/{PLUGIN}:\1", text)
     return text

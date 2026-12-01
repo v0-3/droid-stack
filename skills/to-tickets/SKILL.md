@@ -56,7 +56,7 @@ The end-to-end behavior this ticket makes work, from the user's side. Not a laye
 <references, or "None. Can start now.">
 ```
 
-The local file adds a `# <NN>: <title>` heading and a `Status: ready-for-agent` line above this body. Omit `## Blocked by` when the tracker holds the edges natively. Add `## Parent` with the source issue's title and reference when there is one.
+The local file adds a `# <NN>: <title>` heading and a `Status: ready-for-agent` line above this body. Omit `## Blocked by` when the tracker holds the edges natively. Add `## Parent` with the source issue's title and reference when there is one. The builder reads the parent spec's decisions, so repeat none of them. With no parent spec, add `## Decisions` with the settled decisions that bind this slice and that its criteria do not state, such as an interface, a test seam, or what the slice refuses to do.
 
 Leave out file paths and code, with the same prototype-snippet exception as the spec.
 

@@ -28,7 +28,8 @@ Label strings come from the table in `docs/agents/project.md`.
 
 - **Parent**: put `Part of #<parent>` at the top of the description and link the two with `glab issue create --linked-issues <parent> --link-type relates_to`.
 - **Blocking**: GitLab's native blocking link, added with the `/blocked_by #<n>` quick action posted as a note (`glab issue note <child> --message "/blocked_by #<blocker>"`). Native links need Premium or Ultimate. Elsewhere, put a `Blocked by: #<n>, #<n>` line at the top of the description. A ticket is unblocked when every blocker is closed.
-- **Start a ticket**: confirm every blocker is closed, then `glab issue update <n> --assignee @me`.
+- **Read blockers**: `glab api projects/:id/issues/<n>/links` returns the linked issues, each with a `link_type` and a `state`. An open blocker has `link_type` `is_blocked_by` and `state` `opened`. Without native links, read the `Blocked by` line and check each issue with `glab issue view <blocker>`.
+- **Start a ticket**: a ticket can start when every blocker is closed, or is still open and carries the ready-for-qa label (see **Read blockers**). Then `glab issue update <n> --assignee @me`.
 - **Tier**: `glab issue update <n> --label "<tier label>"`. One tier label per ticket. Remove the old one with `--unlabel` when the tier changes.
 - **Link the MR**: end the MR description with `Closes #<n>`, so the merge closes the ticket.
 - **QA handoff**: `glab issue note <n> --message "..."`, then `glab issue update <n> --label "<ready-for-qa label>" --unlabel "<ready-for-agent label>"`.

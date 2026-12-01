@@ -31,8 +31,8 @@ Most of this repository is copied from upstream at the commits pinned in `upstre
 | Add a file of your own | Create it and list its path under `local` in `upstream.lock.json`. |
 | Take a newer upstream | Change the `sha` in `upstream.lock.json` and run `python3 scripts/sync_upstream.py`. `PATCH FAILED <file>` means upstream changed the text a patch edits: redo the edit in that file and run `--make-patch <file>`. A `Cursor name` failure means upstream added a Cursor name: add a rule to `scripts/claude_code_names.py`, or patch the file. An `UPSTREAM CHANGED` line names an adapted file to review. After the review, run it again with `--record`. |
 | Check the set | `python3 scripts/check.py`, then `claude plugin validate .` |
-| Test behavior | `claude plugin eval .` runs the cases in `evals/` with and without the plugin. These are billed model runs. |
-| Release | Raise `version` in `.claude-plugin/plugin.json`. Installs update only when the version changes. |
+| Test behavior | `claude plugin eval . --scaffold --allow-tools Bash Write Edit` runs the cases in `evals/` with and without the plugin, three times each. `--scaffold` places each case's files, and without the tool grants a run cannot write or run anything. These are billed model runs. Add `--runs 1` for a cheaper pass. |
+| Release | Push the commit. `plugin.json` has no `version`, so each commit is a version. A teammate gets it with `claude plugin update team-stack@team-stack`, or by turning on auto-update for the marketplace in `/plugin`. `claude plugin validate .` warns that no version is set. That warning is expected. |
 
 Before first use, replace `YOUR TEAM` in the two files under `.claude-plugin/`. The plugin name `team-stack` is part of every command and agent name, so to rename it, change `PLUGIN` in `scripts/claude_code_names.py`, replace `team-stack:` in the local files and patches, and run the sync.
 

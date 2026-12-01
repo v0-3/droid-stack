@@ -18,6 +18,9 @@ A change that touches one of these is tier `critical`.
 - `src/billing/**`: prices and payments
 - `db/migrations/**`: schema changes
 
+## Code host
+- Host: github
+
 ## Tracker
 - Type: local
 - Operations: `docs/agents/issue-tracker.md`

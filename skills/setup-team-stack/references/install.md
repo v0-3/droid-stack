@@ -17,7 +17,7 @@ A private repository needs git credentials already stored on the machine, for ex
 
 ## Remove duplicates
 
-team-stack already contains pstack, the planning skills, and `deslop`, `control-ui`, and `control-cli`. A second copy of `poteto-mode` or `to-tickets` gives contradictory instructions, and `poteto-agent` may read the wrong copy. Remove each path that the doctor reports as `duplicate`:
+team-stack already contains pstack, the planning skills, and `deslop`, `control-ui`, and `control-cli`. A second copy of `poteto-mode` or `to-tickets` gives contradictory instructions. Remove each copy that the doctor reports as `duplicate`. A plugin that is installed but disabled is not a copy, and the doctor does not report it.
 
 | Copy | Remove with |
 |---|---|

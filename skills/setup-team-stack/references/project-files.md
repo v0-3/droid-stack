@@ -60,7 +60,7 @@ The code host decides how pull requests are opened: `gh pr` on GitHub, `glab mr`
 
 ## Labels
 
-For GitHub or GitLab, create each label in the table that the tracker lacks, with `gh label create <name>` or `glab label create <name>`. List the existing labels first, and never create a label that the table maps to an existing one.
+For GitHub or GitLab, create each label in the table that the tracker lacks, with `gh label create <name>` or `glab label create --name <name>`. List the existing labels first, and never create a label that the table maps to an existing one.
 
 ## The `## Agent skills` block
 

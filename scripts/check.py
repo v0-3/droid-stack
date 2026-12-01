@@ -6,11 +6,13 @@
   - every "the **name** skill" and `../name/SKILL.md` reference resolves to a skill here
   - no file names a skill or setup command that the merged set does not ship
   - no file under skills/ or agents/ still uses a Cursor name (scripts/claude_code_names.py LEFTOVER)
+  - every link to the upstream repository names the commit pinned in upstream.lock.json
+  - every skill command in skills/poteto-help/ carries the plugin prefix
 """
 import re, sys
 from pathlib import Path
 
-from claude_code_names import LEFTOVER
+from claude_code_names import HELP, LEFTOVER, PLUGIN, PSTACK, typed_command
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
@@ -41,6 +43,7 @@ GONE = {
     r"\b(make-bot-ui|ketchup-video|automate-me)\b|/statechart\b|formal-verification-skill": "this skill was dropped from the set",
     r"Custom Mode|/add-plugin": "Cursor-only wording, and this set targets Claude Code",
     r"\bcreate-skill\b": "Cursor built-in, absent in Claude Code",
+    re.escape(PSTACK["repo"].split("//")[1]) + rf"/(?:blob|tree)/(?!{PSTACK['sha']}/)": "link the commit pinned in upstream.lock.json",
 }
 ALLOW_GONE = {"skills/setup-team-stack/SKILL.md", "skills/setup-team-stack/references/install.md",
               "skills/setup-team-stack/references/project-files.md"}
@@ -69,6 +72,9 @@ for p in docs:
         for pat, fix in GONE.items():
             if re.search(pat, text):
                 fails.append(f"{rel}: matches /{pat}/ ({fix})")
+    if rel.startswith(HELP):
+        for cmd in sorted(set(typed_command(names).findall(text))):
+            fails.append(f"{rel}: `/{cmd}` is a command the user types. Write `/{PLUGIN}:{cmd}`")
 
 # Cursor names. pstack is written for Cursor, and nothing here maps its names at run time, so
 # none may survive the sync.

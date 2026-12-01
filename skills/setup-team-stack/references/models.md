@@ -40,7 +40,7 @@ Write `~/.claude/rules/pstack-models.md` with no frontmatter: the two comment li
 
 ```
 # pstack model configuration. One line per role, as `<model> <effort>`. Delete a line to fall back to the skill default.
-# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit Agent `model` and spawn `general-purpose`). Alias entries in a panel list still count toward its fan-out.
+# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit Agent `model`). Alias entries in a panel list still count toward its fan-out.
 # defaults: 3
 # budget: large (xhigh)
 feature, refactoring: opus xhigh

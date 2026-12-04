@@ -2,7 +2,7 @@
 
 **One skillset for developers and QA, for Claude Code.**
 
-Grill the requirements, write the spec, cut the tickets, then build, review, and hand each ticket to QA. Each stage is one slash command. Planning comes from [mattpocock/skills](https://github.com/mattpocock/skills). Everything from implementation onward is [pstack](https://github.com/cursor/plugins/tree/main/pstack). A risk-tiered testing policy, a QA handoff, and one setup skill join them. It works for projects on GitHub and on GitLab.
+Grill the requirements, write the spec, cut the tickets, then build, review, and hand each ticket to QA. Each stage is one slash command. Planning comes from [mattpocock/skills](https://github.com/mattpocock/skills). Everything from implementation onward is [pstack](https://github.com/cursor/plugins/tree/main/pstack). A risk-tiered testing policy, a test engineer adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), a QA handoff, and one setup skill join them. It works for projects on GitHub and on GitLab.
 
 ```
      GRILL          SPEC        TICKETS        BUILD           QA           LAND
@@ -32,6 +32,7 @@ Every skill is a slash command with the plugin prefix `droid-stack:`. These are 
 | Build a ticket | `/droid-stack:droid-mode <ticket>` | State the tier, then prove it works |
 | Fix a bug | `/droid-stack:droid-mode <symptom>. repro first` | Failing before, passing after |
 | Open the PR and hand off to QA | `/droid-stack:droid-mode open the pr` | Every criterion with its evidence |
+| Check a change's tests, before the PR or in QA | `/droid-stack:test-review` | A gap counts only when breaking the code leaves the suite green |
 | Get a PR through CI and review | `/droid-stack:droid-mode babysit this pr` | One PR at a time |
 | Land after QA passes | `/droid-stack:droid-mode land the stack` | Land only what was verified |
 | Stress-test a diff | `/droid-stack:interrogate` | Only findings proven by a run survive |
@@ -100,7 +101,7 @@ Commit the `.claude/settings.json` it writes. Teammates get the marketplace when
 <details>
 <summary><b>Already have pstack or mattpocock/skills installed?</b></summary>
 
-droid-stack already contains pstack, the planning skills, and `deslop`, `control-ui`, and `control-cli`. A second copy of `droid-mode` (pstack calls it `poteto-mode`) or `to-tickets` gives contradictory instructions. `/droid-stack:setup-droid-stack` reports each copy as `duplicate`. The commands to remove them are in [install.md](skills/setup-droid-stack/references/install.md#remove-duplicates).
+droid-stack already contains pstack, the planning skills, and `deslop`, `control-ui`, and `control-cli`. A second copy of `droid-mode` (pstack calls it `poteto-mode`) or `to-tickets` gives contradictory instructions. `/droid-stack:setup-droid-stack` reports each copy as `duplicate`. The commands to remove them are in [install.md](skills/setup-droid-stack/references/install.md#remove-duplicates). addyosmani's `agent-skills` plugin is reported as a `conflict`, because its `test-driven-development` skill requires a failing test first in every tier. See [Conflicts](skills/setup-droid-stack/references/install.md#conflicts).
 
 </details>
 
@@ -128,9 +129,9 @@ claude --plugin-dir /path/to/droid-stack
 
 ---
 
-## All 61 skills
+## All 62 skills
 
-36 workflow skills and 25 principles. `droid-mode` also carries 23 [playbooks](#droid-mode-playbooks).
+37 workflow skills and 25 principles. `droid-mode` also carries 23 [playbooks](#droid-mode-playbooks).
 
 ### Start here
 
@@ -170,6 +171,7 @@ claude --plugin-dir /path/to/droid-stack
 | [create-verification-skill](skills/create-verification-skill/SKILL.md) | Generates a project-local `/verify-<app>` skill that drives your app the way a user does | The project has no scripted way to prove its behavior |
 | [maintain-verification-skill](skills/maintain-verification-skill/SKILL.md) | Audits that verification skill and its feature map against the source and a live session | Periodically, after the app changes |
 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | Vets a perf measurement before you report or act on it | You ran a benchmark, or you claim a speedup or regression |
+| [test-review](skills/test-review/SKILL.md) | Scans the diff for weakened tests, then has the `test-engineer` agent map the tests to the acceptance criteria and prove each gap by breaking the code. Fixes the accepted gaps, or only reports on someone else's PR | Before the PR at the critical or standard tier, and in QA |
 
 ### Review and clean up
 
@@ -280,6 +282,7 @@ claude --plugin-dir /path/to/droid-stack
 |---|---|---|
 | [droid-agent](agents/droid-agent.md) | Delegate for code-writing and helper tasks. Reads the `droid-mode` skill in full before any work | `droid-mode`, for each subagent inside a playbook step |
 | [comment-sicko](agents/comment-sicko.md) | A comment-hater that deletes needless comments and condemns workaround code | `no-comments` |
+| [test-engineer](agents/test-engineer.md) | A QA test engineer in its own worktree. Reviews a change's tests and proves each gap by breaking the code, or writes a failing repro test from a bug report without the fix | `test-review`, and the Bug fix playbook in the critical tier |
 
 ---
 
@@ -295,6 +298,8 @@ Testing effort follows the risk of the change. `to-tickets` suggests a tier on e
 
 Unsure between two tiers, the higher one wins. One critical file makes the whole change critical. Every tier runs the full suite before done.
 
+Before the PR, a critical or standard change gets `/droid-stack:test-review`. A `test-engineer` agent that did not write the change maps the tests to the acceptance criteria, proves each gap by breaking the code and showing the suite still passes, and flags weakened tests. In a critical bug fix, the same agent writes the failing test from the bug report alone, without the fix.
+
 ---
 
 ## How it's built
@@ -302,9 +307,10 @@ Unsure between two tiers, the higher one wins. One critical file makes the whole
 Most of this repository is copied from upstream at the commits pinned in `upstream.lock.json`, then rewritten for Claude Code. Do not edit a copied file by hand.
 
 ```
-  cursor/plugins (pstack, cursor-team-kit)      mattpocock/skills
-                    │                                   │
-                    └─────────────────┬─────────────────┘
+  cursor/plugins              mattpocock/skills     addyosmani/agent-skills
+  (pstack, cursor-team-kit)
+             │                        │                        │
+             └────────────────────────┼────────────────────────┘
                                       ▼
                          scripts/sync_upstream.py
           ┌───────────────────────────────────────────────────────┐
@@ -323,7 +329,8 @@ Most of this repository is copied from upstream at the commits pinned in `upstre
 |---|---|---|
 | Planning: `grill-with-docs`, `to-spec`, `to-tickets`, `domain-modeling` | `skills/` | Adapted from mattpocock/skills |
 | Build, debug, review, ship: `droid-mode` and its playbooks, the 24 principles, and the other pstack skills | `skills/`, `agents/` | pstack's Claude Code build, rewritten to Claude Code names, with the patches in `patches/`. pstack's `poteto-mode`, `poteto-help`, and `poteto-agent` are `droid-mode`, `droid-help`, and `droid-agent` here |
-| `deslop`, `control-ui`, `control-cli` | `skills/` | cursor-team-kit, unchanged |
+| `deslop`, `control-ui`, `control-cli` | `skills/` | cursor-team-kit. `control-ui` has one patch, its browser safety section |
+| QA test engineer: `test-review`, the `test-engineer` agent, the test plans in the QA handoff, and the browser safety section in `control-ui` | `skills/`, `agents/` | Adapted from addyosmani/agent-skills. Its `test-driven-development` skill is left out, because it requires a failing test first in every tier |
 | Tiered testing: `principle-test-by-risk-tier` | `skills/` | New |
 | `setup-droid-stack` | `skills/` | New. Replaces `/setup-pstack` and `/setup-matt-pocock-skills` |
 
@@ -337,8 +344,8 @@ pstack is written with Cursor's tool, model, and path names, and upstream runs i
 
 | Path | Purpose |
 |---|---|
-| `skills/` | The 61 skills, each a `SKILL.md` with its references, playbooks, and scripts |
-| `agents/` | The two subagents |
+| `skills/` | The 62 skills, each a `SKILL.md` with its references, playbooks, and scripts |
+| `agents/` | The three subagents |
 | `.claude-plugin/` | `plugin.json` and the `marketplace.json` that makes this repository installable |
 | `WORKFLOW.md` | The one-page guide for developers and QA |
 | `evals/` | Behavior cases for `claude plugin eval` |
@@ -368,4 +375,4 @@ To run your own copy for a team, fork this repository, replace the owner `v0-3` 
 
 ## Credits and licenses
 
-droid-stack includes and adapts MIT-licensed work from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) by Cursor, and [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock. The notices and what comes from each source are in [NOTICE.md](NOTICE.md), with the license texts in `licenses/`.
+droid-stack includes and adapts MIT-licensed work from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) by Cursor, [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, and [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani. The notices and what comes from each source are in [NOTICE.md](NOTICE.md), with the license texts in `licenses/`.

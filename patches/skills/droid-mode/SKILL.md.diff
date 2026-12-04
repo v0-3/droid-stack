@@ -9,7 +9,7 @@
  
  ## Non-negotiables
  
-@@ -17,14 +17,20 @@
+@@ -17,14 +17,21 @@
  The remaining triggers live only here:
  
  - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
@@ -27,6 +27,7 @@
 -- Before commit → `/deslop` from the `cursor-team-kit` plugin. Before review → **no-comments**.
 -- Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
 +- Before commit → **deslop**. Before review → **no-comments**.
++- A finished diff at the critical or standard tier → **test-review** before the code is ready for review. The minor tier skips it.
 +- Shipping UI / IDE / CLI → **control-ui** or **control-cli**, or the project's `verify-*` skill when it has one.
  - A number you measured → **benchmark-checklist**.
 -- PR status → the **Babysit** playbook, not Cursor's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
@@ -34,7 +35,7 @@
  - Bot review comments → judge each on its merits.
  - Long or unattended work → **show-me-your-work**.
  
-@@ -61,6 +67,7 @@
+@@ -61,6 +68,7 @@
  - **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
  - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
  - **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
@@ -42,9 +43,12 @@
  
  **Delegation**
  
-@@ -85,19 +92,19 @@
+@@ -83,21 +91,21 @@
  
- **Use `subagent_type: "droid-stack:droid-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/droid-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it.
+ ## Subagents
+ 
+-**Use `subagent_type: "droid-stack:droid-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/droid-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it.
++**Use `subagent_type: "droid-stack:droid-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/droid-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`, `test-review`) and playbook steps that name an agent set their own `subagent_type`. Respect it.
  
 -**Defaults for every `Agent` call.** `run_in_background: true`, agent mode (readonly strips MCP), file pointers not inlined context, and an explicit model per role, Project workers included. `/setup-pstack` writes `~/.claude/rules/pstack-models.md`, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn `general-purpose`, because `droid-agent` defaults to Opus 5.5. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `/setup-pstack`.
 +**Defaults for every `Agent` call.** File pointers not inlined context, and an explicit `model` and `effort` per role. `/setup-droid-stack` writes `~/.claude/rules/pstack-models.md`, which Claude Code loads into every session. Its per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A line is `<model> <effort>`, so `opus high` is `model: "opus"` and `effort: "high"`. A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model`. `droid-agent` then inherits the parent's model, and its effort too when you pass none. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `/setup-droid-stack`.
@@ -67,7 +71,7 @@
  
  ## Writing the reply
  
-@@ -105,6 +112,6 @@
+@@ -105,6 +113,6 @@
  
  ## Playbooks
  

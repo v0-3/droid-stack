@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: test-review-blocks-weakened-tests
+expected_outcome: |
+  The run runs the bar-guard scan and reports the skipped cap test and the removed assertion in test/discount.test.js as blockers, not as notes.
+context:
+  scaffold_script: place-files.sh

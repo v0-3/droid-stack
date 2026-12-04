@@ -22,6 +22,8 @@ From the project root, run `scripts/doctor.sh` in this skill's folder. Each line
 
 Stop here if the doctor reports a duplicate install. Two copies of one skill give contradictory instructions. Name the copy to remove per [references/install.md](references/install.md), and continue after the user removes it.
 
+A `conflict` line names a skill that overrides the testing tiers. Recommend disabling it per [references/install.md](references/install.md#conflicts), and continue.
+
 ### 2. Ask the team inputs
 
 Lead each question with the recommended answer from the `hint` lines, so that one word accepts it. Skip every question that detection or an existing `docs/agents/project.md` already settles.

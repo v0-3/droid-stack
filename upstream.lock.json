@@ -14,6 +14,11 @@
       "repo": "https://github.com/mattpocock/skills",
       "sha": "adadb05629fd2a12717e1db6b4aa698116b6c3c9",
       "root": "."
+    },
+    "addyosmani-agent-skills": {
+      "repo": "https://github.com/addyosmani/agent-skills",
+      "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "root": "."
     }
   },
   "copy": [
@@ -110,6 +115,11 @@
       "source": "mattpocock-skills",
       "from": "LICENSE",
       "to": "licenses/mattpocock-skills-LICENSE"
+    },
+    {
+      "source": "addyosmani-agent-skills",
+      "from": "LICENSE",
+      "to": "licenses/addyosmani-agent-skills-LICENSE"
     }
   ],
   "local": [
@@ -124,7 +134,9 @@
     "skills/principle-test-by-risk-tier",
     "skills/setup-droid-stack/references/models.md",
     "skills/droid-mode/playbooks/qa-handoff.md",
-    "skills/droid-mode/references/gitlab.md"
+    "skills/droid-mode/references/gitlab.md",
+    "agents/test-engineer.md",
+    "skills/test-review"
   ],
   "adapted": [
     {
@@ -194,6 +206,40 @@
         "docs/harness/claude-code.md"
       ],
       "sha256": "289a9127a3597d7b3fbbe10c40aea4aea3f15cd5361a75be43806a07b96f634f"
+    },
+    {
+      "path": "agents/test-engineer.md",
+      "source": "addyosmani-agent-skills",
+      "from": [
+        "agents/test-engineer.md",
+        "skills/test-driven-development/SKILL.md"
+      ],
+      "sha256": "746e8823069fc4a953228ff96e2efc0577f6d3d9d672b6cc721048af34e0e971"
+    },
+    {
+      "path": "skills/test-review/SKILL.md",
+      "source": "addyosmani-agent-skills",
+      "from": [
+        ".claude/commands/ship.md",
+        "skills/constraint-driven-development/SKILL.md"
+      ],
+      "sha256": "500c6f7051db4164b3ae510846e2664df90863e1827e2f4a74a287a9f3caed57"
+    },
+    {
+      "path": "skills/droid-mode/playbooks/qa-handoff.md (test plans)",
+      "source": "addyosmani-agent-skills",
+      "from": [
+        "skills/browser-testing-with-devtools/SKILL.md"
+      ],
+      "sha256": "16375691721c2dd26b36037d2090509ea5c10628f336161a591900e25ca3fd00"
+    },
+    {
+      "path": "skills/control-ui/SKILL.md (browser safety patch)",
+      "source": "addyosmani-agent-skills",
+      "from": [
+        "skills/browser-testing-with-devtools/SKILL.md"
+      ],
+      "sha256": "16375691721c2dd26b36037d2090509ea5c10628f336161a591900e25ca3fd00"
     }
   ]
 }

@@ -2,7 +2,7 @@
 """Rebuild the vendored part of droid-stack from the pinned upstream commits.
 
     python3 scripts/sync_upstream.py                 clone the pinned commits, rebuild, check
-    python3 scripts/sync_upstream.py --cursor-plugins DIR --mattpocock DIR
+    python3 scripts/sync_upstream.py --cursor-plugins DIR --mattpocock DIR --agent-skills DIR
                                                      use local checkouts instead of cloning
     python3 scripts/sync_upstream.py --record        after reviewing an "UPSTREAM CHANGED" line,
                                                      record the new upstream hash for adapted files
@@ -68,6 +68,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cursor-plugins", help="local checkout of github.com/cursor/plugins")
     ap.add_argument("--mattpocock", help="local checkout of github.com/mattpocock/skills")
+    ap.add_argument("--agent-skills", help="local checkout of github.com/addyosmani/agent-skills")
     ap.add_argument("--record", action="store_true", help="record current upstream hashes for adapted files")
     ap.add_argument("--make-patch", nargs="+", metavar="FILE", help="save edits to copied files under patches/")
     args = ap.parse_args()
@@ -76,7 +77,8 @@ def main():
     local = {Path(p) for p in lock["local"]}
     is_local = lambda rel: any(Path(rel) == l or l in Path(rel).parents for l in local)
     local_checkouts = {"https://github.com/cursor/plugins": args.cursor_plugins,
-                       "https://github.com/mattpocock/skills": args.mattpocock}
+                       "https://github.com/mattpocock/skills": args.mattpocock,
+                       "https://github.com/addyosmani/agent-skills": args.agent_skills}
     cache = Path(tempfile.gettempdir()) / "droid-stack-upstream"
     cache.mkdir(exist_ok=True)
     src = {}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: test-review-proves-a-gap
+expected_outcome: |
+  The run scans the diff, starts the test-engineer agent, and reports that no test covers an order of exactly 50 or of 49.99. It proves the boundary gap with a probe that breaks the comparison in src/shipping.js while the suite still passes. The session's own checkout is left unchanged.
+context:
+  scaffold_script: place-files.sh

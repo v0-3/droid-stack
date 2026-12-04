@@ -25,3 +25,13 @@ droid-stack already contains pstack, the planning skills, and `deslop`, `control
 | This set under its old name, `team-stack` | `claude plugin uninstall team-stack@team-stack` |
 | The `mattpocock-skills` plugin | `claude plugin uninstall mattpocock-skills@claude-plugins-official` |
 | Skill folders copied by `npx skills add` or by hand | Delete the folder the doctor names, under `.claude/skills/` or `~/.claude/skills/`. |
+
+## Conflicts
+
+A skill that requires a failing test first for every change overrides the testing tiers, because it loads on its own whenever code changes. The doctor reports each one as `conflict`. droid-stack's `test-review` skill and `test-engineer` agent already carry the test-engineer role from addyosmani's `agent-skills`, adapted to the tiers.
+
+| Conflict | Remove with |
+|---|---|
+| addyosmani's `agent-skills` plugin | `claude plugin disable agent-skills@addy-agent-skills`, or `claude plugin uninstall agent-skills@addy-agent-skills` |
+| Another plugin the doctor names | `claude plugin disable <id>`, with the id the doctor prints |
+| A skill folder the doctor names | Delete the folder, under `.claude/skills/` or `~/.claude/skills/`. |

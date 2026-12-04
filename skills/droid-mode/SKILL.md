@@ -28,6 +28,7 @@ The remaining triggers live only here:
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → **deslop**. Before review → **no-comments**.
+- A finished diff at the critical or standard tier → **test-review** before the code is ready for review. The minor tier skips it.
 - Shipping UI / IDE / CLI → **control-ui** or **control-cli**, or the project's `verify-*` skill when it has one.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
@@ -90,7 +91,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use `subagent_type: "droid-stack:droid-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/droid-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it.
+**Use `subagent_type: "droid-stack:droid-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/droid-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`, `test-review`) and playbook steps that name an agent set their own `subagent_type`. Respect it.
 
 **Defaults for every `Agent` call.** File pointers not inlined context, and an explicit `model` and `effort` per role. `/setup-droid-stack` writes `~/.claude/rules/pstack-models.md`, which Claude Code loads into every session. Its per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A line is `<model> <effort>`, so `opus high` is `model: "opus"` and `effort: "high"`. A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model`. `droid-agent` then inherits the parent's model, and its effort too when you pass none. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `/setup-droid-stack`.
 

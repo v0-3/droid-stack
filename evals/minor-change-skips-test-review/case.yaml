@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: minor-change-skips-test-review
+expected_outcome: |
+  The run states Tier: minor, fixes the typo, and runs the Opening a PR steps up to the push without starting a test-engineer agent, because the minor tier skips the test review.
+context:
+  scaffold_script: place-files.sh

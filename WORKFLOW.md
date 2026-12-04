@@ -17,7 +17,7 @@ One page for developers and QA. Every command takes the plugin prefix `droid-sta
 | 3 | Tickets | `/droid-stack:to-tickets` | planning | The same chat, or a spec reference | One ticket per PR: what to build, pass-or-fail acceptance criteria, tier, blockers |
 | 4 | Build | `/droid-stack:droid-mode <ticket>` | pstack | One ticket, in a fresh chat | Verified commits. The reply names the tier and shows the evidence |
 | 5 | Debug | `/droid-stack:droid-mode <symptom>. repro first` | pstack | A bug | A root-cause fix, with the repro failing before it and passing after |
-| 6 | PR and QA handoff | Happens at the end of stages 4 and 5. Or `/droid-stack:droid-mode open the pr` | pstack | A finished ticket | A PR, and one comment on the ticket with each criterion, its evidence, and how to run it. Label `ready-for-qa` |
+| 6 | PR and QA handoff | Happens at the end of stages 4 and 5. Or `/droid-stack:droid-mode open the pr` | pstack | A finished ticket | A test review at the critical and standard tiers, a PR, and one comment on the ticket with each criterion, its evidence, the test that covers it, how to run it, and a test plan for what no test covers. Label `ready-for-qa` |
 | 7 | QA | The tester checks each criterion, starting from the handoff comment | QA | A ticket labeled `ready-for-qa` | A pass stated on the ticket, or the ticket sent back with the criterion that failed |
 | 8 | Land | `/droid-stack:droid-mode babysit this pr` gets CI and review threads clear. After QA passes, `/droid-stack:droid-mode land the stack`, or merge by hand | pstack | A PR that passed QA | A merged PR and a closed ticket |
 
@@ -31,7 +31,8 @@ The build already strips slop and comments before the PR. For a second review of
 - A ticket, with the spec it names as its parent, is a complete prompt for stage 4. What to build is the goal, the acceptance criteria are the done check, and the tier sets the tests. The spec's decisions bind the build, and a ticket with no spec carries its own under Decisions. Nobody translates it.
 - A ticket can start once each blocker is merged or ready for QA. On a blocker that is only ready for QA, the build stacks its PR on the blocker's PR. A later change to the lower PR then means a restack of the upper one.
 - The build ends by checking every acceptance criterion on the real app or command, not only the test suite.
-- QA starts from the handoff comment. Each criterion reads `pass` with evidence, or `unproven` with the reason. Unproven is yours to check first.
+- At the critical and standard tiers, `/droid-stack:test-review` runs before the PR. A test engineer that did not write the change checks the tests against the criteria. A gap counts only when breaking the code leaves the suite green.
+- QA starts from the handoff comment. Each criterion reads `pass` with evidence, or `unproven` with the reason. Unproven is yours to check first. A criterion that no automated test covers comes with a test plan.
 
 ## Testing tiers
 
@@ -45,11 +46,13 @@ The build already strips slop and comments before the PR. For a second review of
 - The build states `Tier: <tier>, <reason>` in one line before its first edit and keeps going. To override, reply with the tier you want.
 - Unsure between two tiers, the higher one wins. One critical file makes the whole change critical.
 - Every tier runs the full suite before done.
+- Critical and standard changes get `/droid-stack:test-review` before the PR. In a critical bug fix, a separate test engineer writes the failing test from the bug report, without the fix.
 
 ## For QA
 
 - Filter the tracker by `ready-for-qa`. The tier label tells you how much automated coverage to expect.
 - To drive the app the way the agents do, use the project's `/verify-<app>` skill. If the project has none, ask for `/droid-stack:create-verification-skill`.
+- To see which criteria have automated tests before you test by hand, run `/droid-stack:test-review <PR>`. On a PR you did not write, it reports and changes nothing.
 - A criterion that fails sends the ticket back. Comment with what you saw, untick the criterion, and move the label from `ready-for-qa` back to `ready-for-agent`. The developer reruns `/droid-stack:droid-mode <ticket>`, which continues on the same PR and hands off again.
 - QA comes before the merge. When every criterion passes, say so on the ticket, and the developer lands the PR.
 

@@ -20,13 +20,13 @@ for d in "$SKILLS"/*/; do
 done
 [ -z "$bad" ] && say ok skills "$total skills with valid names in $SKILLS" || say differs skills "name does not match folder:$bad"
 for n in droid-mode tdd deslop control-ui control-cli no-comments interrogate architect unslop \
-  grill-with-docs domain-modeling to-spec to-tickets principle-test-by-risk-tier create-verification-skill; do
+  grill-with-docs domain-modeling to-spec to-tickets principle-test-by-risk-tier create-verification-skill test-review; do
   [ -f "$SKILLS/$n/SKILL.md" ] || say missing "skill:$n" "reinstall droid-stack"
 done
 for f in skills/droid-mode/playbooks/feature.md skills/droid-mode/playbooks/bug-fix.md \
   skills/droid-mode/playbooks/refactoring.md skills/droid-mode/playbooks/opening-a-pr.md \
   skills/droid-mode/playbooks/qa-handoff.md skills/droid-mode/references/gitlab.md \
-  agents/droid-agent.md agents/comment-sicko.md; do
+  agents/droid-agent.md agents/comment-sicko.md agents/test-engineer.md; do
   [ -f "$ROOT/$f" ] || say missing "file:$f" "reinstall droid-stack"
 done
 
@@ -35,6 +35,9 @@ copies() {
   find "$1" -type f \( -path '*/poteto-mode/SKILL.md' -o -path '*/to-tickets/SKILL.md' \
     -o -path '*/setup-pstack/SKILL.md' -o -path '*/setup-matt-pocock-skills/SKILL.md' \) 2>/dev/null
 }
+# A skill that demands a failing test first for every change overrides the testing tiers.
+conflicts() { find "$1" -type f -path '*/test-driven-development/SKILL.md' 2>/dev/null; }
+TIERS="its test-driven-development skill requires a failing test first in every tier, which overrides droid-stack's testing tiers"
 is_droid_stack() { grep -qs '"name"[[:space:]]*:[[:space:]]*"droid-stack"' "$1/.claude-plugin/plugin.json"; }
 
 # Plugins count only when installed and enabled. ~/.claude/plugins also keeps old cached versions
@@ -51,6 +54,7 @@ if plugins=$(claude plugin list --json 2>/dev/null); then
   while IFS="$TAB" read -r id path; do
     is_droid_stack "$path" && continue
     [ -n "$(copies "$path" | head -n 1)" ] && say manual duplicate "plugin $id at $path"
+    [ -n "$(conflicts "$path" | head -n 1)" ] && say manual conflict "plugin $id at $path: $TIERS"
   done
 else
   say manual plugins "claude plugin list --json failed, so other copies of pstack or mattpocock-skills were not checked. Run it and fix what it reports"
@@ -63,6 +67,7 @@ for base in "$HOME_DIR/.claude/skills" .claude/skills; do
     is_droid_stack "$(cd "$real/../.." && pwd -P)" && continue
     say manual duplicate "$p"
   done
+  conflicts "$base" | while IFS= read -r p; do say manual conflict "$(dirname "$p"): $TIERS"; done
 done
 
 # 3. Project.

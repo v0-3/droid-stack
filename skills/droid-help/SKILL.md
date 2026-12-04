@@ -74,6 +74,7 @@ The default answer is `/droid-stack:droid-mode`, which runs most of the others w
 | Run parallel checks over slices, or race workers, each in its own worktree | [`/droid-stack:swarm`](../swarm/SKILL.md) |
 | Have different models review a diff and try to break it | [`/droid-stack:interrogate`](../interrogate/SKILL.md) |
 | Build test-first. Required in the critical tier, optional elsewhere | [`/droid-stack:tdd`](../tdd/SKILL.md) |
+| Have a test engineer check a change's tests against its acceptance criteria, prove each gap by breaking the code, and catch weakened tests. QA can run it on a PR | [`/droid-stack:test-review`](../test-review/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/droid-stack:typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/droid-stack:no-comments`](../no-comments/SKILL.md) |
 | Clean AI tells out of prose | [`/droid-stack:unslop`](../unslop/SKILL.md) |
@@ -95,7 +96,7 @@ Close calls:
 
 - `/droid-stack:how` explains what the code does. `/droid-stack:why` explains the reasons. `/droid-stack:teach` runs one or both and explains the result plainly.
 - `/droid-stack:arena` gives every worker the same brief and merges the best parts. `/droid-stack:swarm` splits work into slices or a race and returns one report.
-- `/droid-stack:interrogate` reviews the diff. `/droid-stack:blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
+- `/droid-stack:interrogate` reviews the diff. `/droid-stack:blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe. `/droid-stack:test-review` judges the diff's tests, not its code.
 - `/droid-stack:recall` rebuilds context across recent chats. `/droid-stack:ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - `/droid-stack:figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
 

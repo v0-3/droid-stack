@@ -1,19 +1,19 @@
 # Install, share, and remove duplicates
 
-`<org>/<repo>` is where your team hosts this repository. The plugin name is `droid-stack`. It targets Claude Code.
+droid-stack is published at `v0-3/droid-stack` on github.com. The plugin name is `droid-stack`. It targets Claude Code.
 
-The short form `<org>/<repo>` always means github.com. If this repository lives on GitLab or another git host, use its full git URL in every command below, such as `https://gitlab.example.com/team/droid-stack.git`.
+To install a fork instead, use the fork's `<org>/<repo>` in place of `v0-3/droid-stack` in every command below. The short form always means github.com. For a fork on GitLab or another git host, use its full git URL, such as `https://gitlab.example.com/team/droid-stack.git`.
 
 | Goal | Command |
 |---|---|
-| Install for yourself | Inside a session: `/plugin install droid-stack --marketplace <org>/<repo>` (Claude Code 2.1.275 or later). From a shell: `claude plugin marketplace add <org>/<repo>`, then `claude plugin install droid-stack@droid-stack`. |
-| Register it for everyone in this project | `claude plugin marketplace add <org>/<repo> --scope project`, then commit the `.claude/settings.json` it writes. Teammates get the marketplace when they trust the folder. |
+| Install for yourself | Inside a session: `/plugin install droid-stack --marketplace v0-3/droid-stack` (Claude Code 2.1.275 or later). From a shell: `claude plugin marketplace add v0-3/droid-stack`, then `claude plugin install droid-stack@droid-stack`. |
+| Register it for everyone in this project | `claude plugin marketplace add v0-3/droid-stack --scope project`, then commit the `.claude/settings.json` it writes. Teammates get the marketplace when they trust the folder. |
 | Confirm the skills loaded | `claude plugin details droid-stack`. Its component inventory lists the skills and their projected token cost. |
 | Update | `claude plugin update droid-stack@droid-stack`, or turn on auto-update for the marketplace in `/plugin`. |
 
 Every command takes the plugin prefix: `/droid-stack:droid-mode`, `/droid-stack:to-tickets`. Five skills also load from plain words: `setup-droid-stack`, `domain-modeling`, `deslop`, `control-ui`, and `control-cli`. The rest are slash-only.
 
-A private repository needs git credentials already stored on the machine, for example through `gh auth login` and `gh auth setup-git`.
+A private fork needs git credentials already stored on the machine, for example through `gh auth login` and `gh auth setup-git`.
 
 ## Remove duplicates
 

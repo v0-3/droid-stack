@@ -4,7 +4,7 @@ One page for developers and QA. Every command takes the plugin prefix `droid-sta
 
 ## Set up, once
 
-1. Install the plugin. Your lead gives you the one command or the marketplace entry. See `skills/setup-droid-stack/references/install.md`.
+1. Install the plugin with `/plugin marketplace add v0-3/droid-stack`, then `/plugin install droid-stack@droid-stack`. For a project-wide install or a fork, see `skills/setup-droid-stack/references/install.md`.
 2. In the project, run `/droid-stack:setup-droid-stack`. The first person answers the team questions (tracker, stack and test commands, critical paths, labels) and commits `docs/agents/` and the `## Agent skills` block. Everyone after that only picks their models.
 3. Run it again any time. It adds what is missing and asks before it changes a file.
 

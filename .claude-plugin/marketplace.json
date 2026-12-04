@@ -1,6 +1,6 @@
 {
   "name": "droid-stack",
-  "owner": { "name": "YOUR TEAM" },
+  "owner": { "name": "v0-3" },
   "description": "The team's merged skillset for Claude Code.",
   "plugins": [
     {

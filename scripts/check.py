@@ -9,8 +9,11 @@
   - no file under skills/ or agents/ still uses pstack's poteto names (scripts/claude_code_names.py RENAMES)
   - every link to the upstream repository names the commit pinned in upstream.lock.json
   - every skill command in skills/droid-help/ carries the plugin prefix
+  - .claude-plugin/plugin.json sets the only version, as MAJOR.MINOR.PATCH, and raises it above
+    origin/main's whenever skills/, agents/ or .claude-plugin/ changed, because installs update
+    only when the version changes
 """
-import re, sys
+import json, re, subprocess, sys
 from pathlib import Path
 
 from claude_code_names import HELP, LEFTOVER, PLUGIN, PSTACK, RENAMES, typed_command
@@ -100,6 +103,31 @@ for p in sorted(q for d in ("skills", "agents") for q in (ROOT / d).rglob("*") i
         m = rel not in ALLOW_OLD_NAME and old_name.search(line)
         if m:
             fails.append(f"{rel}:{i}: pstack name {m.group(0)!r}. This set says droid. Add a rule to RENAMES in scripts/claude_code_names.py or patch the file")
+
+SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
+version = json.loads((ROOT / ".claude-plugin/plugin.json").read_text()).get("version")
+if not isinstance(version, str) or not SEMVER.fullmatch(version):
+    fails.append(f".claude-plugin/plugin.json: version is {version!r}. Write it as MAJOR.MINOR.PATCH")
+for entry in json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())["plugins"]:
+    if "version" in entry:
+        fails.append(f".claude-plugin/marketplace.json: {entry['name']} sets a version. Set it only in plugin.json")
+
+RELEASED = "origin/main"
+SHIPPED = ["skills", "agents", ".claude-plugin"]
+git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+if git("rev-parse", "--verify", "--quiet", RELEASED).returncode != 0:
+    print(f"note: no {RELEASED} ref, so the version was not compared with the last release")
+else:
+    diff = git("diff", "--quiet", RELEASED, "--", *SHIPPED)
+    if diff.returncode not in (0, 1):
+        fails.append(f"git diff against {RELEASED} failed: {diff.stderr.strip()}")
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", *SHIPPED).stdout.strip()
+    released = git("show", f"{RELEASED}:.claude-plugin/plugin.json")
+    old = json.loads(released.stdout).get("version") if released.returncode == 0 else None
+    if (diff.returncode == 1 or untracked) and old and SEMVER.fullmatch(old) and SEMVER.fullmatch(version or ""):
+        if tuple(map(int, version.split("."))) <= tuple(map(int, old.split("."))):
+            fails.append(f".claude-plugin/plugin.json: {', '.join(SHIPPED)} changed since {RELEASED}, but version {version} "
+                         f"is not above the released {old}. Raise it, or installs never get the change")
 
 for f in fails:
     print("FAIL", f)

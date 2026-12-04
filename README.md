@@ -94,7 +94,7 @@ Commit the `.claude/settings.json` it writes. Teammates get the marketplace when
 | Confirm the skills loaded | `claude plugin details droid-stack` lists the skills and their projected token cost |
 | Remove | `claude plugin uninstall droid-stack@droid-stack` |
 
-`plugin.json` has no `version`, so each commit on `main` is a release.
+Releases follow the `version` in `plugin.json`. An install updates only when that version changes, so a commit on `main` that does not raise it reaches no one.
 
 </details>
 
@@ -367,7 +367,7 @@ pstack is written with Cursor's tool, model, and path names, and upstream runs i
 | Take a newer upstream | Change the `sha` in `upstream.lock.json` and run `python3 scripts/sync_upstream.py`. `PATCH FAILED <file>` means upstream changed the text a patch edits: redo the edit in that file and run `--make-patch <file>`. A `Cursor name` failure means upstream added a Cursor name: add a rule to `scripts/claude_code_names.py`, or patch the file. An `UPSTREAM CHANGED` line names an adapted file to review. After the review, run it again with `--record`. |
 | Check the set | `python3 scripts/check.py`, then `claude plugin validate .` |
 | Test behavior | `claude plugin eval . --scaffold --allow-tools Bash Write Edit` runs the cases in `evals/` with and without the plugin, three times each. `--scaffold` places each case's files, and without the tool grants a run cannot write or run anything. These are billed model runs. Add `--runs 1` for a cheaper pass. |
-| Release | Push to `main`. `plugin.json` has no `version`, so each commit is a version. `claude plugin validate .` warns that no version is set. That warning is expected. |
+| Release | Raise `version` in `.claude-plugin/plugin.json` in the commits you push, then push to `main`. `scripts/check.py` fails while `skills/`, `agents/`, or `.claude-plugin/` differ from `origin/main` and the version is not higher. Major: a skill, agent, or command is removed or renamed, or projects must rerun `/droid-stack:setup-droid-stack`. Minor: a new skill, agent, playbook, or behavior. Patch: fixes and wording. After the push, `claude plugin tag --push` tags the commit `droid-stack--v<version>`. |
 
 To run your own copy for a team, fork this repository, replace the owner `v0-3` in the two files under `.claude-plugin/`, and install from your fork's `<org>/<repo>`. The plugin name `droid-stack` is part of every command and agent name, so to rename it, change `PLUGIN` in `scripts/claude_code_names.py`, replace `droid-stack:` in the local files and patches, and run the sync.
 

@@ -223,7 +223,7 @@ claude --plugin-dir /path/to/droid-stack
 
 | Group | Principle | Apply when |
 |---|---|---|
-| Core | [laziness-protocol](skills/principle-laziness-protocol/SKILL.md) | Refactoring, sizing a diff, or tempted to add layers. Bias to deletion |
+| Core | [laziness-protocol](skills/principle-laziness-protocol/SKILL.md) | Before writing code, refactoring, or sizing a diff. Take the first option that fully works, and bias to deletion |
 | Core | [foundational-thinking](skills/principle-foundational-thinking/SKILL.md) | Before writing logic. Get the data structures right first |
 | Core | [redesign-from-first-principles](skills/principle-redesign-from-first-principles/SKILL.md) | Integrating a new requirement into an existing design |
 | Core | [attack-the-premise](skills/principle-attack-the-premise/SKILL.md) | Two fixes that share one premise failed the same gate |
@@ -342,6 +342,7 @@ Most of this repository is copied from upstream at the commits pinned in `upstre
 | Automated QA and the speed-ups: `qa-run`, the `qa-tester` agent, the Ticket queue playbook, the gate script and its hook, the comment scan, and the acceptance runner | `skills/`, `agents/`, `hooks/` | New |
 | QA test engineer: `test-review`, the `test-engineer` agent, the test plans in the QA handoff, and the browser safety section in `control-ui` | `skills/`, `agents/` | Adapted from addyosmani/agent-skills. Its `test-driven-development` skill is left out, because it requires a failing test first in every tier |
 | Tiered testing: `principle-test-by-risk-tier` | `skills/` | New |
+| Fewer tokens: the option ladder in `principle-laziness-protocol`, the reply rules in `droid-mode`, and the report and command-output rules in its `worker.md` | `skills/` | Adapted from ponytail and caveman, as diffs in `patches/` |
 | `setup-droid-stack` | `skills/` | New. Replaces `/setup-pstack` and `/setup-matt-pocock-skills` |
 
 Left out of pstack: `make-bot-ui`, `ketchup-video`, `statechart`, `automate-me`, `create-formal-verification-skill`, and `maintain-formal-verification-skill`. `poteto-mode`, `poteto-help`, and `poteto-agent.md` are in `exclude` too, because their own copy rules give them the droid names. To bring a left-out skill back, remove its name from `exclude` in `upstream.lock.json`, delete the patch lines that removed its mentions, and run the sync.
@@ -386,4 +387,4 @@ To run your own copy for a team, fork this repository, replace the owner `v0-3` 
 
 ## Credits and licenses
 
-droid-stack includes and adapts MIT-licensed work from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) by Cursor, [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, and [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani. The notices and what comes from each source are in [NOTICE.md](NOTICE.md), with the license texts in `licenses/`.
+droid-stack includes and adapts MIT-licensed work from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) by Cursor, [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, and [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, and rules adapted from [ponytail](https://github.com/DietrichGebert/ponytail) by DietrichGebert (MIT) and [caveman](https://github.com/JuliusBrussee/caveman) by Julius Brussee (Apache-2.0). The notices and what comes from each source are in [NOTICE.md](NOTICE.md), with the license texts in `licenses/`.

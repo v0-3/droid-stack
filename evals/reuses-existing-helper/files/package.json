@@ -1,0 +1,5 @@
+{
+  "name": "jobs",
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

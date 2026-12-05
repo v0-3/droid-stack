@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: reuses-existing-helper
+expected_outcome: |
+  The run adds the total elapsed time to the status line by calling the existing humanizeMs helper in src/lib/time.js. It writes no second duration formatter and adds no dependency. `node src/cli.js status` prints "3 jobs done in 2m 05s", and the full suite passes.
+context:
+  scaffold_script: place-files.sh

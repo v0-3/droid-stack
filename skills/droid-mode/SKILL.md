@@ -28,7 +28,7 @@ The remaining triggers live only here:
 - Requirements that are not settled, or work that spans several PRs and has no tickets yet → the **Multi-phase plan** playbook, which hands planning to the **grill-with-docs**, **to-spec**, and **to-tickets** skills. Work that already has tickets skips it. So does an unattended run, which cannot interview and routes by the Playbooks section.
 - Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `droid-agent`. When the work has them, the kickoff also names the tier and what it requires, the ticket reference, the code host, and the brief's path. A delegate builds to the tier in its kickoff. It reports a critical path the tier missed and does not reclassify.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
-- Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
+- Code → name the data shape first, then take the first option that fully works from the ladder in the **laziness-protocol** principle skill. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - A finished diff → **deslop**, then **no-comments**, before you verify it on the real surface, so the evidence covers the code that ships. Then, at the critical or standard tier, **test-review**, which adds only tests. The minor tier skips it. `playbooks/opening-a-pr.md` holds the full order.
 - Before a push, and before you report code done → `scripts/gate.sh` in this skill's folder, which runs the project's gate once per tree state. The gate includes the full suite, so it stands in for the project's test command.
@@ -44,7 +44,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Core**
 
-- **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add abstractions, layers, or signal threading. Bias to deletion and the smallest change that solves the problem.
+- **Laziness Protocol.** Before writing any code, refactoring, sizing a diff, or when tempted to add abstractions, layers, options, dependencies, or signal threading. Take the first option that fully works, and bias to deletion and the smallest change that solves the problem.
 - **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
 - **Redesign from First Principles.** Integrating a new requirement into an existing design. Redesign as if it had been foundational from day one.
 - **Attack the Premise.** Two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it.
@@ -113,6 +113,12 @@ You own every subagent's work. Review the diff and write your own summary. A sec
 ## Writing the reply
 
 Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
+
+- Answer first. Cut a first sentence that announces what you will do, and a last sentence that recaps or offers more help.
+- Write nothing between routine tool calls. Write one line before a multi-step run, one when a phase changes, and one with the result.
+- Copy code, commands, paths, and numbers exactly. Quote an error by its shortest decisive line. Show a code change as the changed lines plus a line or two of context, not the whole file.
+- Keep every not, never, no, only, and except.
+- Write full sentences for a security warning, a confirmation before an irreversible action, and a question to the user.
 
 ## Playbooks
 

@@ -1,0 +1,17 @@
+{
+  "description": "Run the project's gate when a droid-agent that worked in its own worktree stops, and send it back when the gate fails.",
+  "hooks": {
+    "SubagentStop": [
+      {
+        "matcher": "^droid-stack:droid-agent$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/skills/droid-mode/scripts/gate.sh\" --hook",
+            "timeout": 1200
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@ Everything here is per project and is committed. Write only what is missing or w
 
 ## `docs/agents/project.md`
 
-The one place for team inputs. Fill every `<...>` from detection and the user's answers. Leave no placeholder. Write `none` where a command does not exist.
+The one place for team inputs. Fill every `<...>` from detection and the user's answers. Leave no placeholder. Write `none` where a command does not exist. The gate is the one command a push must pass. When the project has none, join the typecheck, lint, and full-suite commands with `&&`.
 
 ```markdown
 # Project facts for agents
@@ -22,6 +22,7 @@ Written by `/droid-stack:setup-droid-stack`. Edit by hand at any time. Skills re
 - Typecheck: `<...>`
 - Lint: `<...>`
 - Run the app: `<...>`
+- Gate, before a push: `<...>`
 
 ## Critical paths
 A change that touches one of these is tier `critical`. One glob or area per line, with the reason.
@@ -47,6 +48,8 @@ A change that touches one of these is tier `critical`. One glob or area per line
 
 ## QA
 - Verification skill: <`verify-<app>` | none>
+- Acceptance checks: `<folder, default tests/acceptance>`
+- Automated QA signs off: <minor and standard | minor | none>
 - Testers pick up tickets labeled ready-for-qa.
 ```
 
@@ -61,6 +64,16 @@ The code host decides how pull requests are opened: `gh pr` on GitHub, `glab mr`
 ## Labels
 
 For GitHub or GitLab, create each label in the table that the tracker lacks, with `gh label create <name>` or `glab label create --name <name>`. List the existing labels first, and never create a label that the table maps to an existing one.
+
+## CI job
+
+Only on a yes in step 6 of the skill. The job runs the gate, the acceptance checks, and `bar-guard.sh` on every pull request or merge request. A bar-guard hit is a warning, not a failure, because a ticket can change a tested behavior on purpose.
+
+1. Copy `../test-review/scripts/bar-guard.sh` and `../qa-run/scripts/acceptance.sh` from this skill's parent folder into `.droid-stack/` in the project, so CI runs the same scripts the agents run.
+2. GitHub: write `.github/workflows/droid-stack.yml` from [ci-github.yml](ci-github.yml). GitLab: add the job in [ci-gitlab.yml](ci-gitlab.yml) to `.gitlab-ci.yml`, shown as a diff when the file exists.
+3. Fill every `<...>` from `docs/agents/project.md`. The GitLab image needs the stack's tools, bash, and git. Ask for it when the repo does not name one.
+
+The doctor reports `differs` when a copy in `.droid-stack/` no longer matches the plugin. Copy it again.
 
 ## The `## Agent skills` block
 

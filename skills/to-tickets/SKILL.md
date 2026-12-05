@@ -60,4 +60,4 @@ The local file adds a `# <NN>: <title>` heading and a `Status: ready-for-agent` 
 
 Leave out file paths and code, with the same prototype-snippet exception as the spec.
 
-**Reply:** the ticket references in dependency order with tier and blockers, which can start now, and the next step for the user to type: `/droid-stack:droid-mode <ticket>` in a fresh session per ticket, blockers first. For the whole unblocked set at once, `/droid-stack:droid-mode autopilot these tickets, but don't merge`.
+**Reply:** the ticket references in dependency order with tier and blockers, which can start now, and the next step for the user to type: `/droid-stack:droid-mode <ticket>` in a fresh session per ticket, blockers first. For the whole set, `/droid-stack:droid-mode <parent>`, or the ticket list when there is no parent. It builds every unblocked ticket at once, each on its own PR, and hands each to automated QA.

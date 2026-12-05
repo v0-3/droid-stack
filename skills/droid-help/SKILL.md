@@ -75,6 +75,7 @@ The default answer is `/droid-stack:droid-mode`, which runs most of the others w
 | Have different models review a diff and try to break it | [`/droid-stack:interrogate`](../interrogate/SKILL.md) |
 | Build test-first. Required in the critical tier, optional elsewhere | [`/droid-stack:tdd`](../tdd/SKILL.md) |
 | Have a test engineer check a change's tests against its acceptance criteria, prove each gap by breaking the code, and catch weakened tests. QA can run it on a PR | [`/droid-stack:test-review`](../test-review/SKILL.md) |
+| Have a tester agent check every acceptance criterion of a ticket on the real app, post the result, and pass it or send it back | [`/droid-stack:qa-run`](../qa-run/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/droid-stack:typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/droid-stack:no-comments`](../no-comments/SKILL.md) |
 | Clean AI tells out of prose | [`/droid-stack:unslop`](../unslop/SKILL.md) |
@@ -114,6 +115,7 @@ Playbooks are step lists inside `/droid-stack:droid-mode`, not skills, so they h
 - "land the stack" runs Shipping.
 - "take over this branch" runs Session pickup.
 - "pause safely" runs Pause safely.
+- A parent issue, a spec with tickets, or a list of tickets runs Ticket queue. It builds every unblocked ticket at once and doesn't merge.
 - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
 - "run the eval playbook" runs Eval.
 - "hand this to qa" runs QA handoff. It also runs after Opening a PR for work that came from a ticket.

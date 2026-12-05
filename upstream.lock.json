@@ -136,7 +136,13 @@
     "skills/droid-mode/playbooks/qa-handoff.md",
     "skills/droid-mode/references/gitlab.md",
     "agents/test-engineer.md",
-    "skills/test-review"
+    "skills/test-review",
+    "skills/qa-run",
+    "agents/qa-tester.md",
+    "skills/droid-mode/playbooks/ticket-queue.md",
+    "skills/droid-mode/scripts/gate.sh",
+    "skills/no-comments/scripts",
+    "hooks"
   ],
   "adapted": [
     {

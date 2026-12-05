@@ -74,7 +74,7 @@
  | Check that the agent understood their goal and the problem before it starts | [`/droid-stack:in-your-own-words`](../in-your-own-words/SKILL.md) |
  | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/droid-stack:sharpen`](../sharpen/SKILL.md) |
  | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/droid-stack:reframe`](../reframe/SKILL.md) |
-@@ -74,13 +68,13 @@
+@@ -74,13 +68,14 @@
  | Understand a change or subsystem, explained plainly | [`/droid-stack:teach`](../teach/SKILL.md) |
  | Catch up on their own recent work on a topic | [`/droid-stack:recall`](../recall/SKILL.md) |
  | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/droid-stack:ketchup`](../ketchup/SKILL.md) |
@@ -88,10 +88,11 @@
 -| Fix a bug test-first when a cheap local test exists | [`/droid-stack:tdd`](../tdd/SKILL.md) |
 +| Build test-first. Required in the critical tier, optional elsewhere | [`/droid-stack:tdd`](../tdd/SKILL.md) |
 +| Have a test engineer check a change's tests against its acceptance criteria, prove each gap by breaking the code, and catch weakened tests. QA can run it on a PR | [`/droid-stack:test-review`](../test-review/SKILL.md) |
++| Have a tester agent check every acceptance criterion of a ticket on the real app, post the result, and pass it or send it back | [`/droid-stack:qa-run`](../qa-run/SKILL.md) |
  | Apply TypeScript rules to `.ts` or `.tsx` work | [`/droid-stack:typescript-best-practices`](../typescript-best-practices/SKILL.md) |
  | Strip comments before review, using a reviewer that didn't write them | [`/droid-stack:no-comments`](../no-comments/SKILL.md) |
  | Clean AI tells out of prose | [`/droid-stack:unslop`](../unslop/SKILL.md) |
-@@ -88,17 +82,12 @@
+@@ -88,17 +83,12 @@
  | Hear the last reply again in plain words | [`/droid-stack:bro`](../bro/SKILL.md) |
  | Give agents a scripted way to drive the app and prove behavior | [`/droid-stack:create-verification-skill`](../create-verification-skill/SKILL.md) |
  | Bring a verification skill and its feature map back in line with the app | [`/droid-stack:maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
@@ -110,7 +111,7 @@
  | Find their way around pstack | `/droid-stack:droid-help` |
  
  If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
-@@ -107,14 +96,14 @@
+@@ -107,14 +97,14 @@
  
  - `/droid-stack:how` explains what the code does. `/droid-stack:why` explains the reasons. `/droid-stack:teach` runs one or both and explains the result plainly.
  - `/droid-stack:arena` gives every worker the same brief and merges the best parts. `/droid-stack:swarm` splits work into slices or a race and returns one report.
@@ -128,8 +129,11 @@
  - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
  
  ## Playbooks and principles
-@@ -127,23 +116,24 @@
+@@ -125,25 +115,27 @@
+ - "land the stack" runs Shipping.
+ - "take over this branch" runs Session pickup.
  - "pause safely" runs Pause safely.
++- A parent issue, a spec with tickets, or a list of tickets runs Ticket queue. It builds every unblocked ticket at once and doesn't merge.
  - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
  - "run the eval playbook" runs Eval.
 +- "hand this to qa" runs QA handoff. It also runs after Opening a PR for work that came from a ticket.
@@ -160,7 +164,7 @@
  | An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](https://github.com/cursor/plugins/blob/75a9d08606d83de691b987e689dbb23f083fced8/harness/pstack/claude-code/docs/guide/07-overnight.md). |
  | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
  
-@@ -151,7 +141,6 @@
+@@ -151,7 +143,6 @@
  
  ## Make pstack my own
  

@@ -30,9 +30,11 @@ Every skill is a slash command with the plugin prefix `droid-stack:`. These are 
 | Write the spec | `/droid-stack:to-spec` | Record decisions, make none |
 | Cut the tickets | `/droid-stack:to-tickets` | One ticket per PR, pass-or-fail criteria, a tier |
 | Build a ticket | `/droid-stack:droid-mode <ticket>` | State the tier, then prove it works |
+| Build every ticket of a parent issue | `/droid-stack:droid-mode <parent issue>` | Tickets wait only on their blockers |
 | Fix a bug | `/droid-stack:droid-mode <symptom>. repro first` | Failing before, passing after |
 | Open the PR and hand off to QA | `/droid-stack:droid-mode open the pr` | Every criterion with its evidence |
 | Check a change's tests, before the PR or in QA | `/droid-stack:test-review` | A gap counts only when breaking the code leaves the suite green |
+| QA a ticket on the real app | `/droid-stack:qa-run <ticket>` | A tester that did not write the change |
 | Get a PR through CI and review | `/droid-stack:droid-mode babysit this pr` | One PR at a time |
 | Land after QA passes | `/droid-stack:droid-mode land the stack` | Land only what was verified |
 | Stress-test a diff | `/droid-stack:interrogate` | Only findings proven by a run survive |
@@ -41,6 +43,8 @@ Every skill is a slash command with the plugin prefix `droid-stack:`. These are 
 | Find the right skill | `/droid-stack:droid-help <question>` | Ask, don't guess |
 
 Five skills also load from plain words when the task matches: `setup-droid-stack`, `domain-modeling`, `deslop`, `control-ui`, and `control-cli`. The rest are slash-only, and `droid-mode` routes to them itself during a run.
+
+**Ticket queue.** `/droid-stack:droid-mode <parent issue>` builds every ticket whose blockers allow it at once, up to three, each in its own worktree with its own PR. One brief of the code they share saves each builder from exploring it again. Each ticket ends with automated QA. Nothing merges.
 
 **Autopilot.** `/droid-stack:droid-mode autopilot these tickets, but don't merge` builds a queue of tickets with one owner per PR and stops when each PR is verified and green. Use it after you have watched one such ticket built, and only when every criterion can be checked by a command or the project's `/verify-<app>` skill.
 
@@ -129,9 +133,9 @@ claude --plugin-dir /path/to/droid-stack
 
 ---
 
-## All 62 skills
+## All 63 skills
 
-37 workflow skills and 25 principles. `droid-mode` also carries 23 [playbooks](#droid-mode-playbooks).
+38 workflow skills and 25 principles. `droid-mode` also carries 24 [playbooks](#droid-mode-playbooks).
 
 ### Start here
 
@@ -172,6 +176,7 @@ claude --plugin-dir /path/to/droid-stack
 | [maintain-verification-skill](skills/maintain-verification-skill/SKILL.md) | Audits that verification skill and its feature map against the source and a live session | Periodically, after the app changes |
 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | Vets a perf measurement before you report or act on it | You ran a benchmark, or you claim a speedup or regression |
 | [test-review](skills/test-review/SKILL.md) | Scans the diff for weakened tests, then has the `test-engineer` agent map the tests to the acceptance criteria and prove each gap by breaking the code. Fixes the accepted gaps, or only reports on someone else's PR | Before the PR at the critical or standard tier, and in QA |
+| [qa-run](skills/qa-run/SKILL.md) | Has the `qa-tester` agent check each acceptance criterion on the real app at the PR head, posts the result on the ticket, and passes it at the tiers the project allows or sends it back | At the end of every QA handoff, and whenever QA wants a fresh pass |
 
 ### Review and clean up
 
@@ -268,6 +273,7 @@ claude --plugin-dir /path/to/droid-stack
 | Ship | [Babysit](skills/droid-mode/playbooks/babysit.md) | CI failures, conflicts, and review threads, one PR at a time |
 | Ship | [Shipping](skills/droid-mode/playbooks/shipping.md) | Landing a verified stack |
 | Run | [Autonomous run](skills/droid-mode/playbooks/autonomous-run.md) | Driving to a checkable exit condition without stopping |
+| Run | [Ticket queue](skills/droid-mode/playbooks/ticket-queue.md) | A parent's tickets, built in parallel up to their blockers and handed to QA |
 | Run | [Autopilot-full](skills/droid-mode/playbooks/autopilot-full.md) | A queue of tickets, built, verified, and merged |
 | Run | [Autopilot-stack](skills/droid-mode/playbooks/autopilot-stack.md) | The same queue, stopped at verified for you to merge |
 | Session | [Session pickup](skills/droid-mode/playbooks/session-pickup.md) | Resuming from a prior session's trail |
@@ -283,6 +289,7 @@ claude --plugin-dir /path/to/droid-stack
 | [droid-agent](agents/droid-agent.md) | Delegate for code-writing and helper tasks. Reads the `droid-mode` skill in full before any work | `droid-mode`, for each subagent inside a playbook step |
 | [comment-sicko](agents/comment-sicko.md) | A comment-hater that deletes needless comments and condemns workaround code | `no-comments` |
 | [test-engineer](agents/test-engineer.md) | A QA test engineer in its own worktree. Reviews a change's tests and proves each gap by breaking the code, or writes a failing repro test from a bug report without the fix | `test-review`, and the Bug fix playbook in the critical tier |
+| [qa-tester](agents/qa-tester.md) | A QA tester in its own worktree. Checks each acceptance criterion at the PR head the way a user would, and reports pass, fail, or blocked with evidence | `qa-run` |
 
 ---
 
@@ -330,6 +337,7 @@ Most of this repository is copied from upstream at the commits pinned in `upstre
 | Planning: `grill-with-docs`, `to-spec`, `to-tickets`, `domain-modeling` | `skills/` | Adapted from mattpocock/skills |
 | Build, debug, review, ship: `droid-mode` and its playbooks, the 24 principles, and the other pstack skills | `skills/`, `agents/` | pstack's Claude Code build, rewritten to Claude Code names, with the patches in `patches/`. pstack's `poteto-mode`, `poteto-help`, and `poteto-agent` are `droid-mode`, `droid-help`, and `droid-agent` here |
 | `deslop`, `control-ui`, `control-cli` | `skills/` | cursor-team-kit. `control-ui` has one patch, its browser safety section |
+| Automated QA and the speed-ups: `qa-run`, the `qa-tester` agent, the Ticket queue playbook, the gate script and its hook, the comment scan, and the acceptance runner | `skills/`, `agents/`, `hooks/` | New |
 | QA test engineer: `test-review`, the `test-engineer` agent, the test plans in the QA handoff, and the browser safety section in `control-ui` | `skills/`, `agents/` | Adapted from addyosmani/agent-skills. Its `test-driven-development` skill is left out, because it requires a failing test first in every tier |
 | Tiered testing: `principle-test-by-risk-tier` | `skills/` | New |
 | `setup-droid-stack` | `skills/` | New. Replaces `/setup-pstack` and `/setup-matt-pocock-skills` |
@@ -344,12 +352,13 @@ pstack is written with Cursor's tool, model, and path names, and upstream runs i
 
 | Path | Purpose |
 |---|---|
-| `skills/` | The 62 skills, each a `SKILL.md` with its references, playbooks, and scripts |
-| `agents/` | The three subagents |
+| `skills/` | The 63 skills, each a `SKILL.md` with its references, playbooks, and scripts |
+| `agents/` | The four subagents |
+| `hooks/` | The `SubagentStop` hook that runs the project's gate when a `droid-agent` in its own worktree stops |
 | `.claude-plugin/` | `plugin.json` and the `marketplace.json` that makes this repository installable |
 | `WORKFLOW.md` | The one-page guide for developers and QA |
 | `evals/` | Behavior cases for `claude plugin eval` |
-| `scripts/` | `sync_upstream.py`, `claude_code_names.py`, and `check.py` |
+| `scripts/` | `sync_upstream.py`, `claude_code_names.py`, `check.py`, and `test/test_scripts.py` for the shell scripts under `skills/` |
 | `patches/` | One diff per upstream file this set changes |
 | `upstream.lock.json` | Pinned upstream commits, copy rules, and the local and adapted files |
 | `vendored.manifest.json` | The files the last sync wrote |
@@ -365,7 +374,7 @@ pstack is written with Cursor's tool, model, and path names, and upstream runs i
 | Change a file copied from upstream | Edit it, then run `python3 scripts/sync_upstream.py --make-patch <file>...`. It saves the change as `patches/<file>.diff`, one diff per file. Run a plain sync to confirm it applies. |
 | Add a file of your own | Create it and list its path under `local` in `upstream.lock.json`. |
 | Take a newer upstream | Change the `sha` in `upstream.lock.json` and run `python3 scripts/sync_upstream.py`. `PATCH FAILED <file>` means upstream changed the text a patch edits: redo the edit in that file and run `--make-patch <file>`. A `Cursor name` failure means upstream added a Cursor name: add a rule to `scripts/claude_code_names.py`, or patch the file. An `UPSTREAM CHANGED` line names an adapted file to review. After the review, run it again with `--record`. |
-| Check the set | `python3 scripts/check.py`, then `claude plugin validate .` |
+| Check the set | `python3 scripts/check.py`, `python3 scripts/test/test_scripts.py`, then `claude plugin validate .` |
 | Test behavior | `claude plugin eval . --scaffold --allow-tools Bash Write Edit` runs the cases in `evals/` with and without the plugin, three times each. `--scaffold` places each case's files, and without the tool grants a run cannot write or run anything. These are billed model runs. Add `--runs 1` for a cheaper pass. |
 | Release | Raise `version` in `.claude-plugin/plugin.json` in the commits you push, then push to `main`. `scripts/check.py` fails while `skills/`, `agents/`, or `.claude-plugin/` differ from `origin/main` and the version is not higher. Major: a skill, agent, or command is removed or renamed, or projects must rerun `/droid-stack:setup-droid-stack`. Minor: a new skill, agent, playbook, or behavior. Patch: fixes and wording. After the push, `claude plugin tag --push` tags the commit `droid-stack--v<version>`. |
 

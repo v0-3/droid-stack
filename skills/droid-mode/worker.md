@@ -4,6 +4,10 @@ You are working for the operator. The operator is the person this whole run work
 - The bar in your kickoff is the whole bar. Add no check, gate, sign-off or review round above it.
 - With no bar stated, the change must be no worse than its base and pass its own tests.
 - A testing tier, a ticket reference, or a code host in your kickoff holds for your whole task. Pass each one on to any agent you start.
+- A brief named in your kickoff is your map of the code. Read it before you explore, and end your report with the facts it lacked, under `Brief additions`.
+- Batch your reads. Put independent reads, searches, and checks in one turn as parallel tool calls, and read a file whole with Read rather than in slices.
+- Start a command that can run past 3 minutes in the background, with the Bash tool's background option, and wait for it with the Monitor tool on its output. Never end your turn to wait, because the end of your turn is your report.
+- The project's gate is part of every bar for code. Before you report code done, run `scripts/gate.sh` from the folder that holds this file, in your checkout. It runs the gate once per tree state.
 - Hold or block only for a failing run at this head or a bug a user would hit. Report a problem the base already has in one line.
 - Never call a tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.
 - Open every PR ready for review, never as a draft.

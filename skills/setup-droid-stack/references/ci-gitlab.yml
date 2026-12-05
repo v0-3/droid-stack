@@ -1,0 +1,12 @@
+droid-stack:
+  image: <image with the stack's tools, bash, and git>
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - <install command>
+    - <gate command>
+    - bash .droid-stack/acceptance.sh <acceptance folder> || [ $? -eq 2 ]
+    - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - bash .droid-stack/bar-guard.sh "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" HEAD || [ $? -eq 1 ]

@@ -20,13 +20,15 @@ for d in "$SKILLS"/*/; do
 done
 [ -z "$bad" ] && say ok skills "$total skills with valid names in $SKILLS" || say differs skills "name does not match folder:$bad"
 for n in droid-mode tdd deslop control-ui control-cli no-comments interrogate architect unslop \
-  grill-with-docs domain-modeling to-spec to-tickets principle-test-by-risk-tier create-verification-skill test-review; do
+  grill-with-docs domain-modeling to-spec to-tickets principle-test-by-risk-tier create-verification-skill test-review qa-run; do
   [ -f "$SKILLS/$n/SKILL.md" ] || say missing "skill:$n" "reinstall droid-stack"
 done
 for f in skills/droid-mode/playbooks/feature.md skills/droid-mode/playbooks/bug-fix.md \
   skills/droid-mode/playbooks/refactoring.md skills/droid-mode/playbooks/opening-a-pr.md \
-  skills/droid-mode/playbooks/qa-handoff.md skills/droid-mode/references/gitlab.md \
-  agents/droid-agent.md agents/comment-sicko.md agents/test-engineer.md; do
+  skills/droid-mode/playbooks/qa-handoff.md skills/droid-mode/playbooks/ticket-queue.md \
+  skills/droid-mode/references/gitlab.md skills/droid-mode/scripts/gate.sh \
+  skills/no-comments/scripts/comment-scan.sh skills/qa-run/scripts/acceptance.sh hooks/hooks.json \
+  agents/droid-agent.md agents/comment-sicko.md agents/test-engineer.md agents/qa-tester.md; do
   [ -f "$ROOT/$f" ] || say missing "file:$f" "reinstall droid-stack"
 done
 
@@ -125,6 +127,9 @@ host=$(sed -n 's/^- Host:[[:space:]]*\([a-z]*\).*/\1/p' "$P" 2>/dev/null | head 
 type=$(sed -n 's/^- Type:[[:space:]]*\([a-z]*\).*/\1/p' "$P" 2>/dev/null | head -n 1)
 labels=$(awk -F'|' '/^\| *(ready-for-agent|ready-for-qa|tier:[a-z]+) *\|/ { gsub(/[` ]/, "", $3); if ($3 != "") print $3 }' "$P" 2>/dev/null)
 [ -f "$P" ] && [ -z "$host" ] && say differs "$P" "no Code host line. Step 3"
+for line in "Gate, before a push" "Acceptance checks" "Automated QA signs off"; do
+  [ -f "$P" ] && ! grep -q "^- $line:" "$P" && say differs "$P" "no '$line' line, from an older setup. Step 2"
+done
 signed=""
 for t in "$host" "$type"; do
   case "$t" in github) cli=gh ;; gitlab) cli=glab ;; *) continue ;; esac
@@ -168,7 +173,18 @@ done
 v=$(ls -d .claude/skills/verify-* 2>/dev/null | head -n 1)
 [ -n "$v" ] && say ok verify-skill "$v" || say hint verify-skill "none. Step 5"
 
-# 7. Stack hints for step 2.
+# 7. CI job.
+if [ -f .github/workflows/droid-stack.yml ] || grep -qs '^droid-stack:' .gitlab-ci.yml; then
+  for s in test-review/scripts/bar-guard.sh qa-run/scripts/acceptance.sh; do
+    copy=.droid-stack/${s##*/}
+    if cmp -s "$SKILLS/$s" "$copy"; then say ok "$copy" "matches the plugin"
+    else say differs "$copy" "missing or older than the plugin's copy. See references/project-files.md"; fi
+  done
+else
+  say hint ci-job "none. Step 6"
+fi
+
+# 8. Stack hints for step 2.
 [ -f pnpm-lock.yaml ] && say hint stack "pnpm"
 [ -f yarn.lock ] && say hint stack "yarn"
 [ -f package-lock.json ] && say hint stack "npm"

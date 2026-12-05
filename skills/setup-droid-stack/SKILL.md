@@ -29,10 +29,11 @@ A `conflict` line names a skill that overrides the testing tiers. Recommend disa
 Lead each question with the recommended answer from the `hint` lines, so that one word accepts it. Skip every question that detection or an existing `docs/agents/project.md` already settles.
 
 1. **Code host and tracker.** The code host is GitHub or GitLab, read from the git remote. The tracker is that same host unless the team keeps tickets elsewhere: the other host, local markdown, or another tracker described in one paragraph. Recommend the host for both.
-2. **Stack and commands.** Confirm the inferred languages, package manager, and the install, test, single-test, typecheck, lint, and run commands.
+2. **Stack and commands.** Confirm the inferred languages, package manager, and the install, test, single-test, typecheck, lint, run, and gate commands. Recommend `tests/acceptance` as the folder for acceptance checks.
 3. **Critical paths.** Propose globs or areas for auth and permissions, payments, data integrity, migrations, and public APIs from a scan of the repo. The user adds and removes. These decide the `critical` testing tier.
-4. **Labels.** Keep `ready-for-agent`, `ready-for-qa`, `tier:critical`, `tier:standard`, `tier:minor`, or map each to a label the tracker already has.
-5. **Instructions file.** Only when the doctor finds `AGENTS.md` without a `CLAUDE.md`, or both with no import between them.
+4. **Automated QA.** Which tiers the **qa-run** skill may pass without a person. Recommend `minor and standard`, so a person signs off the critical tier.
+5. **Labels.** Keep `ready-for-agent`, `ready-for-qa`, `tier:critical`, `tier:standard`, `tier:minor`, or map each to a label the tracker already has.
+6. **Instructions file.** Only when the doctor finds `AGENTS.md` without a `CLAUDE.md`, or both with no import between them.
 
 ### 3. Write the project files
 
@@ -46,7 +47,11 @@ Skip this step when the doctor reports the model rule `ok` and the user did not 
 
 No `verify-*` skill and no other harness that drives the app: offer `/droid-stack:create-verification-skill`. QA handoff points testers at its feature map, so recommend it. On a no, move on. Do not ask again in this run.
 
-### 6. Verify
+### 6. Offer the CI job, once
+
+The doctor reports no droid-stack CI job: offer it, because it reruns the gate and the acceptance checks on every pull request and keeps a test from being skipped unseen. It is a CI change, so write nothing before a yes. On a yes, follow the CI job section of [references/project-files.md](references/project-files.md). On a no, move on.
+
+### 7. Verify
 
 Run `scripts/doctor.sh` again. Every line must read `ok`, or appear in the follow-up list below. For team-wide install, read [references/install.md](references/install.md).
 

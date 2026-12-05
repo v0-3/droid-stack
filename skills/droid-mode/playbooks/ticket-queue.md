@@ -1,0 +1,22 @@
+### Ticket queue
+
+**You own the schedule and the brief, never a ticket's code. Build every ticket whose blockers allow it at once, one owner per ticket, and land in the operator's order.**
+
+The queue is a parent issue or spec with its tickets, or a list of tickets. Tickets wait only on their blockers, not on their place in a list. An order the operator gives decides which ready ticket starts first and the order the PRs land. It makes the build serial only when they say one at a time. This playbook never merges, because QA comes before the merge.
+
+1. **Read the graph.** Fetch the parent and every ticket per `docs/agents/issue-tracker.md`, with their blocker edges, native or under `## Blocked by`. A ticket is done when it is closed, or ready for QA with no later comment that fails a criterion. A ticket is ready when each blocker is done. Print the rounds the graph allows, such as `{#3, #4}, then {#5, #6, #7}`, and start. Do not wait for an answer. Start a decision trail per the **show-me-your-work** skill and record each owner in it, with its id, ticket, branch, and start time.
+2. **Write the brief once, before the first owner starts.** It lives at `.audit/brief-<parent>.md` in the operator's checkout, outside every worktree. `<parent>` is the parent's issue number, or its folder name under `.scratch/` on the local tracker. Build it from the parent spec, the tickets, and one pass over the code they name, in at most 100 lines:
+   - **Commands.** The exact lines that install, build, run one test, and run the gate here, with any environment they need.
+   - **Map.** Each file and symbol the tickets touch, as `path:line` with one line on its role.
+   - **Shapes.** The types and data the tickets read or change.
+   - **Seams.** Where tests observe the behavior, and the test files to copy patterns from.
+   - **Gotchas.** Anything that cost time to find.
+
+   You own the file, so no owner writes it. Append each owner's `Brief additions` when it reports.
+3. **Start up to 3 owners at once, one per ready ticket.** Use the operator's number when they give one. Each owner is a `droid-agent` with `isolation: "worktree"`, the branch it creates named in its brief, and its effort set by the ticket's tier per the Subagents section. Base the branch on trunk when every blocker has merged. Otherwise base it on the open blocker PR's branch. With more than one open blocker, base it on the blocker that lands last, merge the others' branches into it, and name in the PR body the PRs that must land first. The kickoff gives the worker.md line, this skill's `SKILL.md` path, the ticket reference, the tier, the code host, the base branch, the brief's path, and this task: run the ticket per the Non-negotiables from claim to **QA handoff**, which ends with automated QA.
+4. **When an owner reports, check its claims, then refill the slot.** The PR exists at the head it names, the gate passed at that head, and the handoff comment is on the ticket. Append its brief additions. Then recompute which tickets are ready and start the next one. A ticket that automated QA sent back is ready again, and its new owner continues on the same PR. A ticket sent back a second time goes to the operator.
+5. **Restack after a lower PR changes.** A new head on a blocker PR moves each ticket built on it. A running owner rebases its own branch when you tell it to. For a finished one, start a fresh owner to rebase, rerun the gate, and push with `--force-with-lease`. Compare `git patch-id` before and after per `playbooks/shipping.md`. An unchanged patch keeps its QA result, and a changed one runs automated QA again.
+6. **Keep a fallback wake while any owner runs.** Use a 20 to 30 minute fallback per the **Autonomous run** playbook's step 2, never an hour. Each wake checks each owner by its side effects, such as commits, pushes, and trail rows. Replace an owner that shows nothing new for 30 minutes with a fresh one given its brief, branch, and report so far.
+7. **Stop when no ticket can start.** Every ticket is then done, or waits on a ticket that went to the operator.
+
+**Reply:** catch the operator up per the **ketchup** skill. Cover each ticket's state, PR, tier, and automated QA result, in landing order. Give the minutes from start to ready for QA per ticket, the brief's path, and what waits on the operator, such as human QA at the critical tier, a ticket sent back twice, or landing.

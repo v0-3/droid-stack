@@ -9,13 +9,14 @@
  
  ## Non-negotiables
  
-@@ -17,14 +17,23 @@
+@@ -17,14 +17,24 @@
  The remaining triggers live only here:
  
  - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
 -- Starting any agent, whether an Agent subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `droid-agent`.
 +- A ticket or spec reference (issue number, URL, or `.scratch/` path) → fetch it per `docs/agents/issue-tracker.md` before anything else. Its What to build is the goal, its acceptance criteria are the done check, and its `## Tier` section is the proposed tier. Its Decisions section binds the build. When it names a Parent, fetch that too, and the parent's Implementation decisions, Testing decisions, and Out of scope bind the build as well. When the parent has a brief (`playbooks/ticket-queue.md` names its path), read it before you explore the code, and add what this run learned to it before your reply. One ticket per run, except under the Ticket queue or an Autopilot playbook, which give each ticket its own owner.
-+- A parent issue or spec whose tickets are the work, or a list of several tickets → the **Ticket queue** playbook. It builds every unblocked ticket at once. An order the operator gives sets which ticket starts first and the landing order. It makes the build serial only when they say one at a time.
++- The operator names a spec or a parent issue → before you route, list its tickets with the List a parent's tickets operation in `docs/agents/issue-tracker.md`. A file without that operation predates it. Use the operation from the matching seed in `../setup-droid-stack/references/`, and tell the operator once to rerun `/setup-droid-stack`. With no tickets, the work has no tickets yet.
++- A spec or parent issue with tickets, or a list of several tickets → the **Ticket queue** playbook. It builds every unblocked ticket at once. An order the operator gives sets which ticket starts first and the landing order. It makes the build serial only when they say one at a time.
 +- Starting a ticket → claim it with the Start a ticket operation in `docs/agents/issue-tracker.md`. Each blocker must be closed or ready for QA. Otherwise name the blocker and stop. A blocker that is ready for QA and not merged has an open PR, linked in its handoff comment. Base this ticket's branch and PR on that PR's branch.
 +- A ticket that already has a handoff comment → it came back from QA. Check out the PR that comment links. The criteria that later comments report as failing are the work. Push to the same PR and run **QA handoff** again. Do not open a second PR.
 +- A ticket at the critical or standard tier → each acceptance criterion gets a committed check that one command reruns. Use a test in the suite when the suite can observe the result. Otherwise write an executable check in the acceptance folder that `docs/agents/project.md` names, called `<ticket>-<criterion number>-<slug>`, that starts what it needs, checks the result a user would see, and cleans up. A criterion that neither can reach stays manual, and the QA handoff gives it a test plan.
@@ -37,7 +38,7 @@
  - Bot review comments → judge each on its merits.
  - Long or unattended work → **show-me-your-work**.
  
-@@ -61,6 +70,7 @@
+@@ -61,6 +71,7 @@
  - **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
  - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
  - **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
@@ -45,7 +46,7 @@
  
  **Delegation**
  
-@@ -83,21 +93,21 @@
+@@ -83,21 +94,21 @@
  
  ## Subagents
  
@@ -73,7 +74,7 @@
  
  ## Writing the reply
  
-@@ -105,6 +115,6 @@
+@@ -105,6 +116,6 @@
  
  ## Playbooks
  

@@ -27,6 +27,7 @@ Run `glab issue view <number> --comments`.
 Label strings come from the table in `docs/agents/project.md`.
 
 - **Parent**: put `Part of #<parent>` at the top of the description and link the two with `glab issue create --linked-issues <parent> --link-type relates_to`.
+- **List a parent's tickets**: `glab api projects/:id/issues/<parent>/links` returns the linked issues. The tickets are the ones with `link_type` `relates_to` whose description starts with `Part of #<parent>`.
 - **Blocking**: GitLab's native blocking link, added with the `/blocked_by #<n>` quick action posted as a note (`glab issue note <child> --message "/blocked_by #<blocker>"`). Native links need Premium or Ultimate. Elsewhere, put a `Blocked by: #<n>, #<n>` line at the top of the description. A ticket is unblocked when every blocker is closed.
 - **Read blockers**: `glab api projects/:id/issues/<n>/links` returns the linked issues, each with a `link_type` and a `state`. An open blocker has `link_type` `is_blocked_by` and `state` `opened`. Without native links, read the `Blocked by` line and check each issue with `glab issue view <blocker>`.
 - **Start a ticket**: a ticket can start when every blocker is closed, or is still open and carries the ready-for-qa label (see **Read blockers**). Then `glab issue update <n> --assignee @me`.

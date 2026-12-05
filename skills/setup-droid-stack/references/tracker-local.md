@@ -21,6 +21,7 @@ Read the file at the referenced path. The user will normally pass the path or th
 
 ## Droid-stack operations
 
+- **List a parent's tickets**: the parent is a feature folder, named by its `spec.md` path, the folder's path, or the folder's name. Its tickets are the files in `.scratch/<feature-slug>/issues/`, in number order.
 - **Blocking**: the ticket's `## Blocked by` section lists ticket numbers. A ticket is unblocked when every file it lists is `done`.
 - **Start a ticket**: a ticket can start when every blocker is `done` or `ready-for-qa`. Set `Status: claimed`, and save before any work.
 - **Tier**: the ticket's `## Tier` section. Edit it in place when the tier changes.

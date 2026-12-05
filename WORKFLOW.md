@@ -15,13 +15,13 @@ One page for developers and QA. Every command takes the plugin prefix `droid-sta
 | 1 | Grill the requirements | `/droid-stack:grill-with-docs <idea>` | planning | An idea | Settled decisions in the chat, `GLOSSARY.md` terms, ADRs |
 | 2 | Spec | `/droid-stack:to-spec` | planning | The same chat | A spec on the tracker, with confirmed test seams and tiers |
 | 3 | Tickets | `/droid-stack:to-tickets` | planning | The same chat, or a spec reference | One ticket per PR: what to build, pass-or-fail acceptance criteria, tier, blockers |
-| 4 | Build | `/droid-stack:droid-mode <ticket>`, or `/droid-stack:droid-mode <parent issue>` for all its tickets | pstack | One ticket in a fresh chat, or a parent whose unblocked tickets build at once, one owner each | Verified commits. The reply names the tier and shows the evidence |
+| 4 | Build | `/droid-stack:droid-mode <ticket>`, or `/droid-stack:droid-mode <spec or parent issue>` for all its tickets | pstack | One ticket in a fresh chat, or a spec or parent whose unblocked tickets build at once, one owner each | Verified commits. The reply names the tier and shows the evidence |
 | 5 | Debug | `/droid-stack:droid-mode <symptom>. repro first` | pstack | A bug | A root-cause fix, with the repro failing before it and passing after |
 | 6 | PR and QA handoff | Happens at the end of stages 4 and 5. Or `/droid-stack:droid-mode open the pr` | pstack | A finished ticket | A test review at the critical and standard tiers, a PR, and one comment on the ticket with each criterion, its evidence, the committed check that covers it, how to run it, and a test plan for what no check covers. Label `ready-for-qa` |
 | 7 | QA | `/droid-stack:qa-run <ticket>` runs at the end of stage 6. A person checks what it leaves, starting from its comment | QA agent, then a person | A ticket labeled `ready-for-qa` | A pass stated on the ticket, or the ticket sent back with the criterion that failed |
 | 8 | Land | `/droid-stack:droid-mode babysit this pr` gets CI and review threads clear. After QA passes, `/droid-stack:droid-mode land the stack`, or merge by hand | pstack | A PR that passed QA | A merged PR and a closed ticket |
 
-Keep stages 1 to 3 in one chat so the decisions stay in context. Start a fresh chat for each ticket, or give the parent issue to one chat, which builds every unblocked ticket at once. Skip the spec when the work fits one session. Skip the tickets when the change is one or two files.
+Keep stages 1 to 3 in one chat so the decisions stay in context. Start a fresh chat for each ticket, or give the spec or parent issue to one chat, which builds every unblocked ticket at once. Skip the spec when the work fits one session. Skip the tickets when the change is one or two files.
 
 The build already strips slop and comments before the PR. For a second review of a diff, `/droid-stack:interrogate` has other models try to break it, and `/droid-stack:blast-radius` looks for breakage outside it.
 
@@ -64,7 +64,7 @@ The build already strips slop and comments before the PR. For a second review of
 - A small, obvious edit needs no `/droid-stack:droid-mode`. The mode spends extra tokens on subagents and review panels, so keep it for work where a wrong change costs something.
 - To spend less, rerun `/droid-stack:setup-droid-stack` and pick a smaller budget.
 - Two tickets at once need two worktrees. Agents in one checkout fight over the files, the ports, and the build output.
-- `/droid-stack:droid-mode <parent issue>` builds up to three tickets at once, each in its own worktree, and stacks a PR only on its blockers. An order you give is the landing order, not a build order, unless you say one at a time.
+- `/droid-stack:droid-mode <spec or parent issue>` builds up to three tickets at once, each in its own worktree, and stacks a PR only on its blockers. An order you give is the landing order, not a build order, unless you say one at a time.
 - Autopilot (`/droid-stack:droid-mode autopilot these tickets, but don't merge`) adds a verification swarm per PR on top. Use it only after you have watched one such ticket built, and when every criterion can be checked by a command or the project's `/verify-<app>` skill.
 
 ## When you are stuck

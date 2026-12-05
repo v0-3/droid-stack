@@ -30,6 +30,7 @@ Read it as in **Read an issue** above.
 
 Label strings come from the table in `docs/agents/project.md`.
 
+- **List a parent's tickets**: `gh issue view <parent> --json subIssues --jq '.subIssues.nodes[] | {number, title, state}'`. When `gh` rejects the `subIssues` field: `gh api repos/<owner>/<repo>/issues/<parent>/sub_issues --jq '.[] | {number, title, state}'`. Without sub-issues, `gh issue list --state all --search '"Part of #<parent>" in:body' --json number,title,state,body`, and keep the issues whose body starts with that line.
 - **Start a ticket**: a ticket can start when every blocker is closed, or is still open and carries the ready-for-qa label (see **Count open blockers**). Then `gh issue edit <n> --add-assignee @me`.
 - **Tier**: `gh issue edit <n> --add-label "<tier label>"`. One tier label per ticket. Remove the old one when the tier changes.
 - **Link the PR**: end the PR body with `Closes #<n>`, so the merge closes the ticket.

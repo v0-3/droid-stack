@@ -30,7 +30,7 @@ Every skill is a slash command with the plugin prefix `droid-stack:`. These are 
 | Write the spec | `/droid-stack:to-spec` | Record decisions, make none |
 | Cut the tickets | `/droid-stack:to-tickets` | One ticket per PR, pass-or-fail criteria, a tier |
 | Build a ticket | `/droid-stack:droid-mode <ticket>` | State the tier, then prove it works |
-| Build every ticket of a parent issue | `/droid-stack:droid-mode <parent issue>` | Tickets wait only on their blockers |
+| Build every ticket of a spec or parent issue | `/droid-stack:droid-mode <spec or parent issue>` | Tickets wait only on their blockers |
 | Fix a bug | `/droid-stack:droid-mode <symptom>. repro first` | Failing before, passing after |
 | Open the PR and hand off to QA | `/droid-stack:droid-mode open the pr` | Every criterion with its evidence |
 | Check a change's tests, before the PR or in QA | `/droid-stack:test-review` | A gap counts only when breaking the code leaves the suite green |
@@ -44,7 +44,7 @@ Every skill is a slash command with the plugin prefix `droid-stack:`. These are 
 
 Five skills also load from plain words when the task matches: `setup-droid-stack`, `domain-modeling`, `deslop`, `control-ui`, and `control-cli`. The rest are slash-only, and `droid-mode` routes to them itself during a run.
 
-**Ticket queue.** `/droid-stack:droid-mode <parent issue>` builds every ticket whose blockers allow it at once, up to three, each in its own worktree with its own PR. One brief of the code they share saves each builder from exploring it again. Each ticket ends with automated QA. Nothing merges.
+**Ticket queue.** `/droid-stack:droid-mode <spec or parent issue>` builds every ticket whose blockers allow it at once, up to three, each in its own worktree with its own PR. One brief of the code they share saves each builder from exploring it again. Each ticket ends with automated QA. Nothing merges.
 
 **Autopilot.** `/droid-stack:droid-mode autopilot these tickets, but don't merge` builds a queue of tickets with one owner per PR and stops when each PR is verified and green. Use it after you have watched one such ticket built, and only when every criterion can be checked by a command or the project's `/verify-<app>` skill.
 

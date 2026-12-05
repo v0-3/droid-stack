@@ -4,7 +4,7 @@ Everything here is per project and is committed. Write only what is missing or w
 
 ## `docs/agents/project.md`
 
-The one place for team inputs. Fill every `<...>` from detection and the user's answers. Leave no placeholder. Write `none` where a command does not exist. The gate is the one command a push must pass. When the project has none, join the typecheck, lint, and full-suite commands with `&&`.
+The one place for team inputs. Fill every `<...>` from detection and the user's answers. Leave no placeholder. Write `none` where a command does not exist. The gate is the one command a push must pass, and it includes the full suite, because skills run the gate in place of the suite. When the project has none, join the typecheck, lint, and full-suite commands with `&&`.
 
 ```markdown
 # Project facts for agents
@@ -61,6 +61,10 @@ Default the domain layout to single-context, one `GLOSSARY.md` and `docs/adr/` a
 Copy the seed that matches the tracker type from this folder: [tracker-github.md](tracker-github.md), [tracker-gitlab.md](tracker-gitlab.md), or [tracker-local.md](tracker-local.md). For another tracker, write the file from the user's paragraph and cover the same headings as the GitHub seed.
 
 The code host decides how pull requests are opened: `gh pr` on GitHub, `glab mr` on GitLab. It can differ from the tracker. A GitHub or GitLab tracker needs a reachable repo. When no git remote points at the host, get the URL from the user and add the remote. Done when `gh repo view` or `glab repo view` prints the project.
+
+## `.gitignore`
+
+Add `.audit/` on its own line. Agents keep QA evidence, code briefs, and decision trails there, and none of it belongs in a commit. Create `.gitignore` when the repo has none.
 
 ## Labels
 

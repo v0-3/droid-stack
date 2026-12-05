@@ -37,7 +37,7 @@ Lead each question with the recommended answer from the `hint` lines, so that on
 
 ### 3. Write the project files
 
-Follow [references/project-files.md](references/project-files.md). It holds the template for `docs/agents/project.md`, the `## Agent skills` block, the tracker seeds, the label commands, and the migration of files that `/setup-matt-pocock-skills` left behind. Commit nothing. Tell the user which files to commit.
+Follow [references/project-files.md](references/project-files.md). It holds the template for `docs/agents/project.md`, the `## Agent skills` block, the tracker seeds, the `.gitignore` line, the label commands, and the migration of files that `/setup-matt-pocock-skills` left behind. Commit nothing. Tell the user which files to commit.
 
 ### 4. Set the models, per user
 

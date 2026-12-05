@@ -8,9 +8,10 @@
 #                   the gate fails there. A tree state that already failed once is let through, so the
 #                   agent can stop and report a failure its base already has.
 #
-# A tree state is HEAD plus the uncommitted and untracked files. A pass at a state is recorded, and a
-# second run at the same state skips the gate. The record and the last run's output (gate.log) live in
-# droid-stack/ under the checkout's git dir.
+# A tree state is the content of the checkout: tracked and untracked files, without ignored files and
+# without .audit/, where agents keep evidence, briefs, and decision trails. A commit or a reworded commit
+# leaves it unchanged. A pass at a state is recorded, and a second run at the same state skips the gate.
+# The record and the last run's output (gate.log) live in droid-stack/ under the checkout's git dir.
 # Exit 0 on a pass or a skip, 1 when the gate fails (2 under --hook), 2 when there is no gate to run.
 set -u
 
@@ -44,7 +45,7 @@ cmd=$(command_for "Gate")
 [ -n "$cmd" ] && [ "$cmd" != "none" ] || cmd=$(command_for "Test, full suite")
 [ -n "$cmd" ] && [ "$cmd" != "none" ] || skip "no Gate or full-suite command in $facts"
 
-untracked() { git ls-files --others --exclude-standard -z; }
+untracked() { git ls-files --others --exclude-standard -z -- . ':(exclude).audit'; }
 
 if [ "$hook" = 1 ]; then
   trunk=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
@@ -58,11 +59,13 @@ fi
 
 state=$(git rev-parse --absolute-git-dir)/droid-stack
 mkdir -p "$state" || skip "cannot write $state"
-key=$({
-  git rev-parse HEAD 2>/dev/null
-  git diff HEAD --binary 2>/dev/null
-  while IFS= read -r -d '' f; do printf '%s\n' "$f"; cat -- "$f" 2>/dev/null; done < <(untracked)
-} | git hash-object --stdin)
+scratch=$(mktemp -d) || skip "mktemp failed"
+trap 'rm -rf "$scratch"' EXIT
+index=$(git rev-parse --git-path index)
+[ -f "$index" ] && cp "$index" "$scratch/index"
+key=$(GIT_INDEX_FILE="$scratch/index" git add -A -- . ':(exclude).audit' >/dev/null 2>&1 &&
+  GIT_INDEX_FILE="$scratch/index" git write-tree 2>/dev/null)
+[ -n "$key" ] || skip "cannot hash the tree state"
 
 if [ "$(cat "$state/gate-pass" 2>/dev/null)" = "$key" ]; then
   [ "$hook" = 1 ] || say "already passed at this tree state"

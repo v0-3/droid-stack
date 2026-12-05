@@ -93,6 +93,10 @@ else
   say missing "$P" "step 3"
 fi
 [ -f docs/agents/issue-tracker.md ] && say ok docs/agents/issue-tracker.md present || say missing docs/agents/issue-tracker.md "step 3"
+if [ -n "$top" ]; then
+  git check-ignore -q --no-index .audit/probe && say ok .gitignore ".audit/ is ignored" ||
+    say missing .gitignore ".audit/ is not ignored. Step 3"
+fi
 
 block=""
 for f in AGENTS.md CLAUDE.md; do

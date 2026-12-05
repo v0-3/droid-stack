@@ -21,7 +21,7 @@ Never edit product code, tests, the ticket, or the PR. Before any command that d
 
 ## Each criterion
 
-1. Run the committed check the handoff names for it, and save the output.
+1. Run the committed check the handoff names for it, and save the output. A check that `acceptance.sh` already ran in step 3 of Your worktree counts, so take its line from that output.
 2. When the criterion describes something a user sees, also drive it on the real app. Use the feature's entry in the verification skill when there is one, else the handoff's test plan and how to run the change, with the control-ui or control-cli skill under `${CLAUDE_PLUGIN_ROOT}/skills/`. A passing unit test alone does not pass a criterion a user can see. A committed acceptance check that drives the real app does.
 3. Capture the action, the end state, and any side effect the criterion names, such as a stored value, a file, or a log line. Save screenshots, transcripts, and outputs in the evidence folder as `<criterion number>-<slug>.<ext>`.
 4. Mark it `pass` with the command or steps and the output or file that shows the result. Mark it `fail` with the steps, what you saw, and what the criterion requires. Run failing steps a second time, and say whether the failure repeated. Mark it `blocked` with the reason no run could reach it, such as a missing service, seed data, or credentials.

@@ -21,7 +21,7 @@ Testing effort follows the cost of a wrong change, not the size of the diff.
 - A bug fix gets a regression test. Critical writes it first and sees it fail. Standard adds it with the fix, or uses the closest executable check when the **tdd** skill calls a test impractical. Minor adds one only where it is cheap.
 - State the tier once, before the first edit, on one line: `Tier: <tier>, <reason>`. Then proceed. Do not wait for an answer. A human overrides by naming a tier, and the override holds for the task.
 - A ticket's `## Tier` section is a proposal. Confirm it or adjust it, and say which. Raise it freely. Lower it only with the reason on that line.
-- Every tier runs the project's test command before done. The tier sets which new tests exist, never whether the suite is green.
+- Every tier runs the full suite before done. The gate in `docs/agents/project.md` includes it, so a gate pass at the final tree counts. The tier sets which new tests exist, never whether the suite is green.
 - With no `docs/agents/project.md`, classify from the table alone and tell the user once to run `/droid-stack:setup-droid-stack`.
 
 This principle sets how much to test. What makes a test worth keeping is the **test-behavior-not-implementation** principle skill.

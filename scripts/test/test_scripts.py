@@ -146,6 +146,24 @@ class Gate(RepoCase):
         self.repo.run(GATE)
         self.assertEqual(self.runs(), 2)
 
+    def test_committing_or_rewording_the_passed_tree_skips_the_gate(self):
+        self.project(self.counting())
+        self.repo.write("src/a.js", "const a = 1;\n")
+        self.repo.run(GATE)
+        self.repo.commit("add a")
+        self.repo.run(GATE)
+        self.repo.git("commit", "-q", "--amend", "-m", "reworded")
+        self.repo.run(GATE)
+        self.assertEqual(self.runs(), 1)
+
+    def test_files_under_audit_do_not_count_as_a_change(self):
+        self.project(self.counting())
+        self.repo.run(GATE)
+        self.repo.write(".audit/qa-1/01-login.txt", "evidence\n")
+        self.repo.write(".audit/brief-7.md", "# brief\n")
+        self.repo.run(GATE)
+        self.assertEqual(self.runs(), 1)
+
     def test_a_failing_gate_exits_one_with_its_output(self):
         self.project("echo broken-build && false")
         r = self.repo.run(GATE)

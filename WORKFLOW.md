@@ -18,7 +18,7 @@ One page for developers and QA. Every command takes the plugin prefix `droid-sta
 | 4 | Build | `/droid-stack:droid-mode <ticket>`, or `/droid-stack:droid-mode <spec or parent issue>` for all its tickets | pstack | One ticket in a fresh chat, or a spec or parent whose unblocked tickets build at once, one owner each | Verified commits. The reply names the tier and shows the evidence |
 | 5 | Debug | `/droid-stack:droid-mode <symptom>. repro first` | pstack | A bug | A root-cause fix, with the repro failing before it and passing after |
 | 6 | PR and QA handoff | Happens at the end of stages 4 and 5. Or `/droid-stack:droid-mode open the pr` | pstack | A finished ticket | A test review at the critical and standard tiers, a PR, and one comment on the ticket with each criterion, its evidence, the committed check that covers it, how to run it, and a test plan for what no check covers. Label `ready-for-qa` |
-| 7 | QA | `/droid-stack:qa-run <ticket>` runs at the end of stage 6. A person checks what it leaves, starting from its comment | QA agent, then a person | A ticket labeled `ready-for-qa` | A pass stated on the ticket, or the ticket sent back with the criterion that failed |
+| 7 | QA | `/droid-stack:qa-run <ticket>` runs at the end of stage 6, on the tiers `docs/agents/project.md` runs it on. A person checks what it leaves, starting from its comment, or the whole ticket from the handoff comment on other tiers | QA agent, then a person | A ticket labeled `ready-for-qa` | A pass stated on the ticket, or the ticket sent back with the criterion that failed |
 | 8 | Land | `/droid-stack:droid-mode babysit this pr` gets CI and review threads clear. After QA passes, `/droid-stack:droid-mode land the stack`, or merge by hand | pstack | A PR that passed QA | A merged PR and a closed ticket |
 
 Keep stages 1 to 3 in one chat so the decisions stay in context. Start a fresh chat for each ticket, or give the spec or parent issue to one chat, which builds every unblocked ticket at once. Skip the spec when the work fits one session. Skip the tickets when the change is one or two files.
@@ -53,11 +53,21 @@ The build already strips slop and comments before the PR. For a second review of
 ## For QA
 
 - Filter the tracker by `ready-for-qa`. The tier label tells you how much automated coverage to expect.
-- Start from the `## Automated QA` comment. A tester agent that did not write the change checked each criterion on the real app at the PR head. At the tiers `docs/agents/project.md` lets it sign off, its `QA pass.` is the pass. Otherwise check what it lists, blocked criteria first. Rerun it on any ticket with `/droid-stack:qa-run <ticket>`.
+- On a tier that `docs/agents/project.md` does not run automated QA on, start from the handoff comment. Check what it marks `unproven` or `manual` first, with its test plans.
+- Start from the `## Automated QA` comment when there is one. A tester agent that did not write the change checked each criterion on the real app at the PR head. At the tiers `docs/agents/project.md` lets it sign off, its `QA pass.` is the pass. Otherwise check what it lists, blocked criteria first. Rerun it on any ticket with `/droid-stack:qa-run <ticket>`.
 - To drive the app the way the agents do, use the project's `/verify-<app>` skill. If the project has none, ask for `/droid-stack:create-verification-skill`.
 - To see which criteria have automated tests before you test by hand, run `/droid-stack:test-review <PR>`. On a PR you did not write, it reports and changes nothing.
 - A criterion that fails sends the ticket back. Comment with what you saw, untick the criterion, and move the label from `ready-for-qa` back to `ready-for-agent`. The developer reruns `/droid-stack:droid-mode <ticket>`, which continues on the same PR and hands off again.
 - QA comes before the merge. When every criterion passes, say so on the ticket, and the developer lands the PR.
+
+## Working alone
+
+You are the developer and the QA. Spend agents where a second look pays, and let scripts check the rest.
+
+- In `/droid-stack:setup-droid-stack`, take the one-developer answer for automated QA: it runs on `critical` and signs off `none`.
+- A minor ticket gets the gate and CI. A standard ticket also gets the test review, which proves its tests fail when the code breaks, so CI keeps catching that break on every later PR. A critical ticket also gets the tester agent. Then you check what the handoff leaves, as in For QA, and land the PR.
+- Build `/verify-<app>` once with `/droid-stack:create-verification-skill`, put the criteria's checks in the acceptance folder, and accept the CI job that setup offers. CI reruns them on every PR, so they cost CI minutes and no tokens.
+- When checks cannot reach most criteria, as in an app that is mostly UI, set the line to `critical and standard` so the tester drives the app on standard tickets too.
 
 ## Spend and parallel work
 

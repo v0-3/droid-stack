@@ -49,6 +49,7 @@ A change that touches one of these is tier `critical`. One glob or area per line
 ## QA
 - Verification skill: <`verify-<app>` | none>
 - Acceptance checks: `<folder, default tests/acceptance>`
+- Automated QA runs on: <every tier | critical and standard | critical | none>
 - Automated QA signs off: <minor and standard | minor | none>
 - Testers pick up tickets labeled ready-for-qa.
 ```

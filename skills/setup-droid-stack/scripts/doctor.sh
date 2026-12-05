@@ -127,7 +127,7 @@ host=$(sed -n 's/^- Host:[[:space:]]*\([a-z]*\).*/\1/p' "$P" 2>/dev/null | head 
 type=$(sed -n 's/^- Type:[[:space:]]*\([a-z]*\).*/\1/p' "$P" 2>/dev/null | head -n 1)
 labels=$(awk -F'|' '/^\| *(ready-for-agent|ready-for-qa|tier:[a-z]+) *\|/ { gsub(/[` ]/, "", $3); if ($3 != "") print $3 }' "$P" 2>/dev/null)
 [ -f "$P" ] && [ -z "$host" ] && say differs "$P" "no Code host line. Step 3"
-for line in "Gate, before a push" "Acceptance checks" "Automated QA signs off"; do
+for line in "Gate, before a push" "Acceptance checks" "Automated QA runs on" "Automated QA signs off"; do
   [ -f "$P" ] && ! grep -q "^- $line:" "$P" && say differs "$P" "no '$line' line, from an older setup. Step 2"
 done
 signed=""

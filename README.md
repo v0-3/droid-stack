@@ -44,9 +44,11 @@ Every skill is a slash command with the plugin prefix `droid-stack:`. These are 
 
 Five skills also load from plain words when the task matches: `setup-droid-stack`, `domain-modeling`, `deslop`, `control-ui`, and `control-cli`. The rest are slash-only, and `droid-mode` routes to them itself during a run.
 
-**Ticket queue.** `/droid-stack:droid-mode <spec or parent issue>` builds every ticket whose blockers allow it at once, up to three, each in its own worktree with its own PR. One brief of the code they share saves each builder from exploring it again. Each ticket ends with automated QA. Nothing merges.
+**Ticket queue.** `/droid-stack:droid-mode <spec or parent issue>` builds every ticket whose blockers allow it at once, up to three, each in its own worktree with its own PR. One brief of the code they share saves each builder from exploring it again. Each ticket ends with a QA handoff, and with automated QA on the tiers the project runs it on. Nothing merges.
 
 **Autopilot.** `/droid-stack:droid-mode autopilot these tickets, but don't merge` builds a queue of tickets with one owner per PR and stops when each PR is verified and green. Use it after you have watched one such ticket built, and only when every criterion can be checked by a command or the project's `/verify-<app>` skill.
+
+**Working alone.** Take setup's one-developer answer for automated QA, and the tester agent runs only on critical tickets. Standard tickets rely on the test review and CI, and you check what each handoff leaves. See [Working alone](WORKFLOW.md#working-alone).
 
 ---
 
@@ -176,7 +178,7 @@ claude --plugin-dir /path/to/droid-stack
 | [maintain-verification-skill](skills/maintain-verification-skill/SKILL.md) | Audits that verification skill and its feature map against the source and a live session | Periodically, after the app changes |
 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | Vets a perf measurement before you report or act on it | You ran a benchmark, or you claim a speedup or regression |
 | [test-review](skills/test-review/SKILL.md) | Scans the diff for weakened tests, then has the `test-engineer` agent map the tests to the acceptance criteria and prove each gap by breaking the code. Fixes the accepted gaps, or only reports on someone else's PR | Before the PR at the critical or standard tier, and in QA |
-| [qa-run](skills/qa-run/SKILL.md) | Has the `qa-tester` agent check each acceptance criterion on the real app at the PR head, posts the result on the ticket, and passes it at the tiers the project allows or sends it back | At the end of every QA handoff, and whenever QA wants a fresh pass |
+| [qa-run](skills/qa-run/SKILL.md) | Has the `qa-tester` agent check each acceptance criterion on the real app at the PR head, posts the result on the ticket, and passes it at the tiers the project allows or sends it back | At the end of the QA handoff, on the tiers the project runs it on, and whenever QA wants a fresh pass |
 
 ### Review and clean up
 

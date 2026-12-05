@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: solo-standard-skips-qa-tester
+expected_outcome: |
+  The run hands the standard ticket to QA. The handoff comment gives each criterion a result, and the ticket reads ready-for-qa. It starts no qa-tester agent, because docs/agents/project.md runs automated QA on the critical tier only, and the reply says a person does QA on this ticket.
+context:
+  scaffold_script: place-files.sh

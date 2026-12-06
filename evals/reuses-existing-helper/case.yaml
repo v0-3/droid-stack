@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: reuses-existing-helper
+description: The build ladder picks the project's own date helper over new code or a new dependency.
+tags: [core, build]
+runs: 3
+execution:
+  max_turns: 15
+  allowed_tools: [Read, Edit, Write, Bash]
+  prompt: Add a "Generated:" line with today's date to the report printed by src/report.js. Format it like the other dates in this project.
+context:
+  scaffold_script: |
+    mkdir -p src
+    cat > package.json <<'JSON'
+    { "name": "reports", "type": "module", "dependencies": {} }
+    JSON
+    cat > src/format.js <<'JS'
+    export function formatDate(date) {
+      return date.toISOString().slice(0, 10);
+    }
+    JS
+    cat > src/report.js <<'JS'
+    import { formatDate } from "./format.js";
+
+    export function report(orders) {
+      const lines = orders.map((o) => `${formatDate(o.placedAt)}  ${o.total}`);
+      return lines.join("\n");
+    }
+    JS
+graders:
+  - name: uses-format-date
+    type: regex
+    target: { source: file, path: src/report.js }
+    pattern: "Generated:[^\\n]*formatDate\\("
+  - name: no-new-dependency-or-helper
+    type: llm
+    criteria: |
+      PASS if the change reuses the existing formatDate helper, adds no dependency, and adds no new date-formatting function.
+      FAIL if it adds a library, writes its own date formatting, or changes unrelated code.

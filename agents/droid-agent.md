@@ -1,6 +1,6 @@
 ---
 name: droid-agent
-description: Delegate for code-writing and helper tasks spawned during a /droid-stack:droid-mode run. Not the runner for droid-mode itself. Spawn a fresh one per task. It reads droid-mode's worker.md and SKILL.md before any work; general-purpose skips that read and drifts.
+description: droid-mode's delegate for code and helper tasks in a /droid-stack:droid-mode run, one fresh agent per task. Not the runner of droid-mode itself.
 model: inherit
 ---
 

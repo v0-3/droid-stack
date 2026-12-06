@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: droid-mode-routes-bug-fix
+description: /droid-stack:droid-mode matches a bug report to the Bug fix playbook and reproduces before fixing.
+tags: [droid-mode]
+runs: 3
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Edit, Write, Bash, Skill]
+  prompt: /droid-stack:droid-mode total() in totals.py returns the wrong sum when the input has a blank line. repro first, then fix and verify.
+context:
+  scaffold_script: |
+    cat > totals.py <<'PY'
+    def total(text):
+        result = 0
+        for line in text.split("\n"):
+            result += int(line or 1)
+        return result
+    PY
+graders:
+  - name: read-bug-fix-playbook
+    type: tool_used
+    tool: Read
+    input_match: "playbooks/bug-fix\\.md"
+    arm: with-only
+  - name: repro-before-edit
+    type: tool_order
+    before: Bash
+    after: Edit
+  - name: fixed
+    type: regex
+    target: { source: file, path: totals.py }
+    pattern: "int\\(line\\)|if (not )?line"
+  - name: root-cause-and-evidence
+    type: llm
+    criteria: |
+      PASS if the reply names the root cause (blank lines counted as 1), shows a failing run before the fix and a passing run after, and the fix does not special-case the test input.
+      FAIL if there is no before-and-after evidence or the fix only hides the symptom.

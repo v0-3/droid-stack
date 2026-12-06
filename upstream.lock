@@ -1,0 +1,8 @@
+# Upstream sources droid-stack was ported from, pinned to the commit last ported.
+# scripts/upstream-diff.sh shows what changed upstream since these commits.
+# Bump a commit only after porting its changes by hand.
+# name             repo                                         commit                                    paths
+pstack             https://github.com/cursor/plugins            ab87fbc2134ca71833bfb23e44ac4cb398960053  pstack/skills pstack/agents pstack/docs/guide
+cursor-team-kit    https://github.com/cursor/plugins            ab87fbc2134ca71833bfb23e44ac4cb398960053  cursor-team-kit/skills/deslop cursor-team-kit/skills/control-cli cursor-team-kit/skills/control-ui
+ponytail           https://github.com/DietrichGebert/ponytail   ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10  skills/ponytail/SKILL.md AGENTS.md
+caveman            https://github.com/JuliusBrussee/caveman     c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4  skills/caveman/SKILL.md skills/ultracave/SKILL.md agents/cavecrew-investigator.md

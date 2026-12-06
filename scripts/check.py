@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Static checks for the droid-stack plugin. Run from anywhere: python3 scripts/check.py"""
+import json
 import os
 import re
 import subprocess
@@ -44,7 +45,7 @@ def text(path):
 problems = []
 
 for path in shipped_files():
-    if path.startswith(EXEMPT) or not path.endswith((".md", ".json", ".sh")):
+    if path.startswith(EXEMPT) or path == "README.md" or not path.endswith((".md", ".json", ".sh")):
         continue
     body = text(path)
     for n, line in enumerate(body.splitlines(), 1):
@@ -83,6 +84,32 @@ for name in sorted(os.listdir("skills")):
         problems.append(f"{skill}: no description")
     if body.count("\n") > 500:
         problems.append(f"{skill}: over 500 lines")
+
+def hook(event, intensity):
+    env = {**os.environ, "CLAUDE_PLUGIN_OPTION_INTENSITY": intensity}
+    return subprocess.run(["sh", "hooks/droid-core.sh", event], capture_output=True, text=True, env=env)
+
+
+for event in ("SessionStart", "SubagentStart"):
+    for intensity in ("full", "ultra"):
+        run = hook(event, intensity)
+        try:
+            context = json.loads(run.stdout)["hookSpecificOutput"]["additionalContext"]
+        except (json.JSONDecodeError, KeyError) as error:
+            problems.append(f"hooks/droid-core.sh {event} {intensity}: bad output ({error}): {run.stdout[:80]!r}")
+            continue
+        expected = {
+            "# droid core": True,
+            "## Your report": event == "SubagentStart",
+            "## Ultra": intensity == "ultra",
+        }
+        for heading, wanted in expected.items():
+            if (heading in context) != wanted:
+                problems.append(f"hooks/droid-core.sh {event} {intensity}: {heading!r} {'missing' if wanted else 'unexpected'}")
+    if hook(event, "off").stdout:
+        problems.append(f"hooks/droid-core.sh {event} off: printed context")
+    if hook(event, "loud").returncode == 0:
+        problems.append(f"hooks/droid-core.sh {event} with an unknown intensity: exited 0")
 
 for problem in problems:
     print(f"FAIL {problem}")

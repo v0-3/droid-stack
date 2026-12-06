@@ -1,0 +1,33 @@
+droid-stack
+
+droid-stack includes work from the projects below. Their license texts are in
+licenses/. Files taken from them were changed for droid-stack: renamed, ported
+from Cursor to Claude Code, and edited. git history from the commit
+"Import pstack and cursor-team-kit sources verbatim" shows every change.
+
+pstack
+  https://github.com/cursor/plugins/tree/main/pstack
+  Copyright (c) 2026 Lauren Tan. MIT License (licenses/pstack.LICENSE).
+  Source of skills/ (except deslop, control-cli, control-ui), agents/droid-agent.md,
+  agents/comment-sicko.md, and docs/guide/.
+
+cursor-team-kit
+  https://github.com/cursor/plugins/tree/main/cursor-team-kit
+  Copyright (c) 2026 Cursor. MIT License (licenses/cursor-team-kit.LICENSE).
+  Source of skills/deslop, skills/control-cli, and skills/control-ui.
+
+ponytail
+  https://github.com/DietrichGebert/ponytail
+  Copyright (c) 2026 DietrichGebert. MIT License (licenses/ponytail.LICENSE).
+  Its rules are adapted into core/droid-core.md and
+  skills/droid-mode/principles/laziness-protocol.md.
+
+caveman
+  https://github.com/JuliusBrussee/caveman
+  Copyright 2026 Julius Brussee. Apache License 2.0 (licenses/caveman.LICENSE),
+  with earlier MIT-licensed parts (licenses/caveman.LICENSE-MIT) and its NOTICE
+  (licenses/caveman.NOTICE). Its reply style is adapted into core/droid-core.md,
+  core/droid-core-subagent.md, and core/droid-core-ultra.md, and its
+  cavecrew-investigator agent into agents/droid-scout.md. These files differ
+  from the originals. droid-stack is not affiliated with or endorsed by Caveman.
+  "Caveman" is a trademark of Julius Brussee.

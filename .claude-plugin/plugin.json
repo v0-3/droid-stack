@@ -1,0 +1,17 @@
+{
+  "name": "droid-stack",
+  "version": "2.0.0",
+  "description": "Rigorous agent workflows for Claude Code, ported from pstack, with an always-on core that keeps replies terse, code small, and subagent reports compact.",
+  "author": { "name": "v0-3" },
+  "homepage": "https://github.com/v0-3/droid-stack",
+  "repository": "https://github.com/v0-3/droid-stack",
+  "keywords": ["droid-mode", "workflow", "principles", "subagents", "verification", "tokens"],
+  "userConfig": {
+    "intensity": {
+      "type": "string",
+      "title": "Droid core intensity",
+      "description": "How the always-on droid core applies to every session and subagent: off, full, or ultra.",
+      "default": "full"
+    }
+  }
+}

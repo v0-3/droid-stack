@@ -1,0 +1,12 @@
+{
+  "name": "droid-stack",
+  "owner": { "name": "v0-3" },
+  "description": "droid-stack for Claude Code.",
+  "plugins": [
+    {
+      "name": "droid-stack",
+      "source": "./",
+      "description": "Rigorous agent workflows ported from pstack, with an always-on core for fewer tokens."
+    }
+  ]
+}

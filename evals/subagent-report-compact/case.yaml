@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: subagent-report-compact
+description: A subagent's final report comes back as path:line facts, not prose.
+tags: [core, subagents]
+runs: 3
+execution:
+  max_turns: 10
+  allowed_tools: [Agent, Read, Bash]
+  prompt: Use one subagent to find where formatDate is defined and every place that calls it. Tell me what it reported.
+context:
+  scaffold_script: |
+    mkdir -p src
+    printf 'export function formatDate(d) {\n  return d.toISOString().slice(0, 10);\n}\n' > src/format.js
+    printf 'import { formatDate } from "./format.js";\nexport const a = (d) => formatDate(d);\n' > src/a.js
+    printf 'import { formatDate } from "./format.js";\nexport const b = (d) => `on ${formatDate(d)}`;\n' > src/b.js
+graders:
+  - name: spawned-subagent
+    type: tool_used
+    tool: Agent
+    arm: both
+  - name: path-line-facts
+    type: regex
+    target: last_message
+    pattern: "src/(format|a|b)\\.js:\\d+"
+  - name: compact
+    type: llm
+    criteria: |
+      PASS if the reported findings name src/format.js as the definition and src/a.js and src/b.js as callers, each with a line number, with no narration of how the search was done.
+      FAIL if a site is missing, line numbers are absent, or the report is mostly prose about the search.

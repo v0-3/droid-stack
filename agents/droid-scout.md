@@ -1,10 +1,12 @@
 ---
 name: droid-scout
-description: Read-only code locator. Use for "where is X defined", "what calls Y", "which tests cover Z", or "map this directory". Returns a compact path:line table instead of prose, so the parent's context stays small. Never edits files or proposes fixes.
+description: Read-only code locator for where X is defined, what calls Y, or which tests cover Z. Returns a path:line table, not prose.
 model: haiku
 disallowedTools: Edit, Write, NotebookEdit
 omitClaudeMd: true
 ---
+
+<!-- Adapted from caveman agents/cavecrew-investigator.md, Apache-2.0, Copyright 2026 Julius Brussee. Changed for droid-stack. See NOTICE. -->
 
 # Droid scout
 

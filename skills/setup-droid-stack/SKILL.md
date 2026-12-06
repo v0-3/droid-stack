@@ -1,80 +1,66 @@
 ---
 name: setup-droid-stack
-description: Configure which models droid-stack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-droid-stack, "configure droid-stack models", "droid-stack budget", or changing droid-stack's model choices.
+description: Configures which Claude model and effort droid-stack uses per role, at a chosen reasoning budget, and writes them to ~/.claude/rules/droid-stack-models.md. Use for /droid-stack:setup-droid-stack, "configure droid-stack models", "droid-stack budget", or changing droid-stack's model choices.
 ---
 
 # Setup droid-stack
 
-Write `~/.claude/rules/droid-stack-models.md`, an always-applied rule that sets droid-stack's model per role.
+Write `~/.claude/rules/droid-stack-models.md`. Claude Code loads every `.md` file in `~/.claude/rules/` into each new session, so its role lines are in context wherever droid-stack runs.
 
 ## Steps
 
 ### 1. Detect available models
 
-Enumerate the model slugs you can pass to a `Agent` subagent in this session. That is the dependable source. If Cursor also exposes a models API or CLI that lists the user's entitled models, prefer it for completeness. If you cannot detect any, ask the user to paste the slugs they have access to. Never write a real slug you have not confirmed is available. The aliases `inherit-parent` and `auto` are always valid even though they are not detected slugs.
+The detected models are the `model` values the `Agent` tool schema lists in this session (`opus`, `sonnet`, `haiku`, `fable`), and the detected efforts are its `effort` values. Write each real choice as `<model> <effort>`, such as `opus xhigh`. If the schema lists no `model` values, ask the user which of the four they can use. Never write a model you have not confirmed. The aliases `inherit-parent` and `auto` are always valid. Both mean the role runs on the parent chat model.
 
 ### 2. Load current state
 
-The default role-to-model mapping is the rule shape shown in step 5 below. If `~/.claude/rules/droid-stack-models.md` already exists, read it and treat its `# budget` line and its role values as the current choices. Otherwise start from those defaults. A line whose role is not in step 5, such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`, is from a retired role. Drop it.
-
-Older defaults put another Gemini model, then `gemini-4-neon-high`, in the panel seat. So in any rule, a `gemini-4-neon-high` entry, or a `gemini-4-*` entry other than `gemini-4-neon-*`, in a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`) is an old default. Each one becomes `gemini-4-neon-xhigh`. A Gemini 4 Neon entry at any other level is the user's choice and stays. Tell the user which entries you replaced.
-
-A rule without the `# defaults: 3` line comes from an older setup. That setup wrote a line for every role, so some of its values are old defaults, not choices. Before step 3, replace these values:
-
-- An `arena cross-judge pool` list of exactly one `claude-fable-*` entry, one `claude-opus-*` entry, and one `gemini-*` entry, in any order, takes the role's step 5 list. Fable and Opus are one vendor, so the Fable entry could judge only where the Opus entry also could.
-- A `# budget: unlimited` line becomes `large`, because no role runs above `xhigh`.
-- If the rule has no `# defaults: 2` line either, an old slug is one that matches `grok-*`. An old slug in `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, or `swarm workers` takes the role's step 5 default. In a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`), a list of exactly one `claude-opus-*` entry and one old slug, in either order, takes the role's step 5 list. In any other list, each old slug becomes `claude-opus-5-5-high-fast`.
-
-Every other value is the user's choice and stays, including an old slug in any other role and every `inherit-parent` or `auto` value. Tell the user which values you replaced.
+If `~/.claude/rules/droid-stack-models.md` exists, read it. Treat its `# budget` line and its role values as the current choices. Drop any line whose role is not in step 5, and list the dropped lines in step 3. A file without the `# defaults: 1` line is not this format, so start from the step 5 defaults and say so. With no file, start from the step 5 defaults.
 
 ### 3. Budget, map, and confirm
 
-**(a) Ask for a budget.** Prefer AskUserQuestion over free text. Offer these three options with these exact labels, and name the current budget when the rule records one. With no rule, say that `large` matches the skill defaults.
+**(a) Ask for a budget.** Use `AskUserQuestion` when the session has it, otherwise plain text. Offer these three options with these exact labels, and name the current budget when the file records one. With no file, say that `large` matches the skill defaults.
 
 - `large — xhigh reasoning`
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Apply it.** Build the working table from the skill defaults, and on a re-run keep any role you changed by family, list, or alias (`inherit-parent`, `auto`). Families are the ones Phase A of the [arena](../arena/SKILL.md) skill defines, so Fable is its own family. Each role has a target effort, which is its default's effort moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Most defaults are at `xhigh`, and each budget label names where those land. Set the effort token of every real slug in the role, panel entries included, to the role's target. The effort token is the last token, or the one before a trailing `fast`. If the result is not a detected slug, use the same family's detected slug with the highest effort at or below the target, else mark the role as needing a choice. `inherit-parent` and `auto` do not change. So `medium` turns `claude-opus-5-5-xhigh-fast` into `claude-opus-5-5-high-fast` and `claude-opus-5-5-high-fast` into `claude-opus-5-5-medium-fast`, and `small` turns them into `claude-opus-5-5-medium-fast` and `claude-opus-5-5-low-fast`. Opus 5.5 always runs its `-fast` slug, so every Opus 5.5 value ends in `-fast`. Fable 5.2 and Gemini have no fast slug, so never write one. Gemini 4 Neon slugs run from `low` to `xhigh` with no `max` or `fast` slug, so its seat runs at `gemini-4-neon-xhigh`, its top slug. A Gemini 4 Neon entry in a panel role takes its own target, `xhigh` moved by the budget, so `large` keeps `gemini-4-neon-xhigh`, `medium` writes `gemini-4-neon-high`, and `small` writes `gemini-4-neon-medium`.
+**(b) Apply it.** Build the working table from the step 5 defaults. On a re-run, keep every role whose model, list, or alias the user changed from the default. Each role's target effort is its default effort moved by the budget: `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom stays there. Set the effort of every real entry in the role, panel entries included, to the role's target. If that effort is not detected, use the highest detected effort below it. `inherit-parent` and `auto` do not change.
 
-**(c) Show the roles and confirm.** Show every role with its model, marking any real slug not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model, which is how Auto users stay on Auto) as the options. Prefer AskUserQuestion over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. Fable and the other Claude models are one vendor. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
+**(c) Show the roles and confirm.** Show every role with its value and list each line step 2 dropped. Ask whether to accept as-is or change specific roles. Offer the detected models at `xhigh` or below, plus `inherit-parent` and `auto`. Panel roles (`arena runners`, `interrogate reviewers`) are lists, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but arena runs one judge: the first entry whose model family differs from the parent's, so order it by preference. An `inherit-parent` or `auto` entry never judges. `swarm workers` is the default for every worker, mechanical edit, and verification unless a race assigns another model per arm.
 
 ### 4. Validate
 
-Every real slug written must be in the detected set and at `xhigh` or below. `inherit-parent` and `auto` always pass. If a chosen real slug is not available, stop and ask again.
+Every real entry must name a detected model at a detected effort at or below `xhigh`. `inherit-parent` and `auto` always pass. If a chosen entry is not available, ask again.
 
 ### 5. Write the rule
 
-Write `~/.claude/rules/droid-stack-models.md` with `alwaysApply: true`, the `# defaults: 3` line, a `# budget` line with the chosen label and the effort that label names, and one line per role, using the same labels droid-mode uses. Overwrite the whole file so re-runs stay idempotent. Shape:
+Write `~/.claude/rules/droid-stack-models.md` with no frontmatter: the comment lines, the `# defaults: 1` line, a `# budget` line with the chosen label and the effort that label names, and one line per role, with the labels droid-mode uses. Overwrite the whole file so re-runs stay idempotent. Never put the role lines in `CLAUDE.md` or `AGENTS.md`. The defaults:
 
 ```
----
-description: droid-stack per-role model choices (overrides skill defaults)
-alwaysApply: true
----
-# droid-stack model configuration. One line per role. Delete a line to fall back to the skill default.
-# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit Task `model` and spawn `general-purpose`). Alias entries in a panel list still count toward its fan-out.
-# defaults: 3
+# droid-stack model configuration. One line per role, as `<model> <effort>`. Delete a line to fall back to the skill default.
+# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit the Agent `model`). Alias entries in a panel list still count toward its fan-out.
+# defaults: 1
 # budget: large (xhigh)
-feature, refactoring: claude-opus-5-5-xhigh-fast
-bug-fix: claude-opus-5-5-xhigh-fast
-perf-issue: claude-opus-5-5-xhigh-fast
-hillclimb: claude-opus-5-5-xhigh-fast
-judgment and prose: claude-opus-5-5-xhigh-fast
-arena runners: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh
-arena cross-judge pool: claude-opus-5-5-high-fast, gemini-4-neon-xhigh
-swarm workers: claude-opus-5-5-high-fast
-interrogate reviewers: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh
+feature, refactoring: opus xhigh
+bug-fix: opus xhigh
+perf-issue: opus xhigh
+hillclimb: opus xhigh
+judgment and prose: opus xhigh
+arena runners: fable high, opus high, sonnet high
+arena cross-judge pool: opus high, sonnet high
+swarm workers: sonnet high
+interrogate reviewers: fable high, opus high, sonnet high
 ```
 
 ### 6. Confirm
 
-Tell the user the rule was written and that it applies to new sessions. Re-running this skill updates it.
+Tell the user the rule was written and applies to new sessions. Re-running this skill updates it. Mention once that `claude plugin configure droid-stack` sets the droid core's `intensity` (`off`, `full`, or `ultra`).
 
 ### 7. Offer a verification skill (optional)
 
-Check whether the project has a way to drive the real app for proof (a `verify-*` skill, or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with /create-verification-skill." On yes, invoke [`/droid-stack:create-verification-skill`](../create-verification-skill/SKILL.md) (resolves wherever droid-stack is installed: workspace, user, or plugin). On no, move on without pushing.
+Check whether the project has a way to drive the real app for proof (a `verify-*` skill, or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with /droid-stack:create-verification-skill." On yes, read and follow the [create-verification-skill](../create-verification-skill/SKILL.md) skill. On no, move on without pushing.
 
 ### 8. Offer a formal verification skill (optional)
 
-Check whether the project already has a formal verification skill (a project skill that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with /create-formal-verification-skill." On yes, invoke [`/droid-stack:create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) (resolves wherever droid-stack is installed: workspace, user, or plugin). On no, move on without pushing.
+Check whether the project already has a formal verification skill (a project skill that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with /droid-stack:create-formal-verification-skill." On yes, read and follow the [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md) skill. On no, move on without pushing.

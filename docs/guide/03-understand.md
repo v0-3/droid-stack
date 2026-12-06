@@ -11,7 +11,7 @@ droid-stack gives you four ways in. [`/droid-stack:how`](../../skills/how/SKILL.
 When the cause is unclear, ask for findings, not a fix:
 
 ```text
-/droid-mode investigate why background jobs time out every few hours. give me what we know, what data you used, and your best hypotheses. don't change any code yet.
+/droid-stack:droid-mode investigate why background jobs time out every few hours. give me what we know, what data you used, and your best hypotheses. don't change any code yet.
 ```
 
 "don't change any code yet" routes this to the [Investigation playbook](../../skills/droid-mode/playbooks/investigation.md). It traces the code, adds [`/droid-stack:why`](../../skills/why/SKILL.md) for questions about motivation, and returns a cited explanation. For a choice between options, it returns a recommendation with a trade-offs table. Asking "what data you used" makes the agent separate its evidence from its guesses. When the findings point at a fix, start the fix as a new task.
@@ -19,7 +19,7 @@ When the cause is unclear, ask for findings, not a fix:
 ## Trace behavior with [`/droid-stack:how`](../../skills/how/SKILL.md)
 
 ```text
-/how do we dedupe notifications? is there an n+1 when we look up subscribers?
+/droid-stack:how do we dedupe notifications? is there an n+1 when we look up subscribers?
 ```
 
 Ask the question you actually have. [`/droid-stack:how`](../../skills/how/SKILL.md) reads the code and answers at the level of a senior engineer onboarding you onto the subsystem, with the runtime flow, the key types, and the non-obvious parts. It starts one read-only subagent that explores the code and writes the explanation.
@@ -27,7 +27,7 @@ Ask the question you actually have. [`/droid-stack:how`](../../skills/how/SKILL.
 ## Dig up history with [`/droid-stack:why`](../../skills/why/SKILL.md)
 
 ```text
-/why was the retry limit set to five? does the reason still hold?
+/droid-stack:why was the retry limit set to five? does the reason still hold?
 ```
 
 [`/droid-stack:why`](../../skills/why/SKILL.md) answers from the record, not the code. It reads the commits and PR discussions that introduced the code and each later change, and looks at other sources when that trail is thin. The answer cites what the authors wrote, marks the agent's own inferences as inferences, and says what the record does not answer, because "nobody wrote down why" is itself an answer.
@@ -37,7 +37,7 @@ The two compose naturally. `do why first then how` is a good prompt when you sus
 ## Actually understand it with [`/droid-stack:teach`](../../skills/teach/SKILL.md)
 
 ```text
-/teach me how this PR changes retries. convince me it fixes the cause and not the symptom.
+/droid-stack:teach me how this PR changes retries. convince me it fixes the cause and not the symptom.
 ```
 
 [`/droid-stack:teach`](../../skills/teach/SKILL.md) is for when a summary isn't enough. It runs [`/droid-stack:how`](../../skills/how/SKILL.md) and [`/droid-stack:why`](../../skills/why/SKILL.md), for a small change maybe just one of them, and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
@@ -45,7 +45,7 @@ The two compose naturally. `do why first then how` is a good prompt when you sus
 It works on the agent's own choices too:
 
 ```text
-/teach me why you implemented it this way and not with a queue. what did you trade off, and why?
+/droid-stack:teach me why you implemented it this way and not with a queue. what did you trade off, and why?
 ```
 
 Teaching helps the agent as much as you. An agent that has to explain its work must read the code and back each claim with evidence, instead of stating it confidently and moving on.
@@ -53,13 +53,13 @@ Teaching helps the agent as much as you. An agent that has to explain its work m
 ## Rebuild your own context with [`/droid-stack:recall`](../../skills/recall/SKILL.md)
 
 ```text
-/recall catch me up on the export work from last week
+/droid-stack:recall catch me up on the export work from last week
 ```
 
 [`/droid-stack:recall`](../../skills/recall/SKILL.md) mines your own recent chats plus the shared record (issues, prior fixes, errors still firing) and hands back a brief on where things stand and what's next. Your old chats hold context that a fresh agent lacks, so start new work on an old topic by loading it first, then hand over the new input:
 
 ```text
-/recall my work on the virtualized list from yesterday, then read this bug report.
+/droid-stack:recall my work on the virtualized list from yesterday, then read this bug report.
 ```
 
 If you want to resume one specific chat, that's the Session pickup playbook below, not [`/droid-stack:recall`](../../skills/recall/SKILL.md).
@@ -69,7 +69,7 @@ If you want to resume one specific chat, that's the Session pickup playbook belo
 When another agent (or you, last week) left a branch mid-flight:
 
 ```text
-/droid-mode take over this branch. read the decision log, figure out what's done, and continue from there. don't redo finished work.
+/droid-stack:droid-mode take over this branch. read the decision log, figure out what's done, and continue from there. don't redo finished work.
 ```
 
 The [Session pickup playbook](../../skills/droid-mode/playbooks/session-pickup.md) treats the prior trail as authoritative. It reconstructs the branch state and decisions, names the resume point, and verifies inherited claims against the original goal instead of re-deriving everything from scratch.

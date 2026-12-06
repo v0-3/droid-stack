@@ -4,31 +4,30 @@ In this page you install the plugin, pick which models droid-stack uses, and run
 
 ## Install the plugin
 
-In a Cursor chat, run:
+In Claude Code, run:
 
 ```text
-/add-plugin droid-stack
+/plugin marketplace add v0-3/droid-stack
+/plugin install droid-stack@droid-stack
 ```
 
-Cursor confirms the plugin is installed.
-
-In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install droid-stack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `droid-stack:` prefix there, such as `/droid-stack:setup-droid-stack`, which writes its model rule to `~/.claude/rules/droid-stack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
+Claude Code prefixes a plugin's skills with the plugin name, so you type each skill as `/droid-stack:<skill>`, such as `/droid-stack:droid-mode`.
 
 ## Pick your models
 
 Run:
 
 ```text
-/setup-droid-stack
+/droid-stack:setup-droid-stack
 ```
 
 [`/droid-stack:setup-droid-stack`](../../skills/setup-droid-stack/SKILL.md) detects the models you have access to, asks for a reasoning budget, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes `~/.claude/rules/droid-stack-models.md`, a small rule every droid-stack skill reads.
 
-The defaults are the same as the `large` budget. Code, prose, and judgment run on Opus 5.5 at `xhigh` reasoning, and the review panels and swarm workers run at `high`. No role runs above `xhigh`. Outside a review panel, Fable 5.2 runs only when you name it for a task or after two Opus 5.5 runs of the same brief fail their check. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
+The defaults are the same as the `large` budget. Code, prose, and judgment run on `opus` at `xhigh` effort. The review and design panels run one subagent each on `fable`, `opus`, and `sonnet` at `high`, and swarm workers, mechanical edits, and verification run on `sonnet` at `high`. No role runs above `xhigh`. Outside a review panel, `fable` runs only when you name it for a task or after two `opus` runs of the same brief fail their check. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
 
 You only override what you care about. A role with no line in the rule keeps the skill's default. To restore a default, delete that role's line. A rerun of [`/droid-stack:setup-droid-stack`](../../skills/setup-droid-stack/SKILL.md) keeps any role whose model differs from the default. When a default changes, a rule written before the change still pins the old default until you run [`/droid-stack:setup-droid-stack`](../../skills/setup-droid-stack/SKILL.md) again. That run replaces the old defaults it recognizes, tells you which, and keeps your other choices. To drop a pin it does not recognize, delete that role's line or the file first.
 
-You might be wondering what happens if you use Auto. Set a role to `inherit-parent` or `auto` and droid-stack omits the subagent `model` field, so the subagent inherits your parent chat model. Both values mean the same thing, and neither is a model slug. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every [`/droid-stack:swarm`](../../skills/swarm/SKILL.md) worker unless a race names a model for each arm.
+To run a role on your chat's own model, set it to `inherit-parent` or `auto`. droid-stack then omits the subagent `model` field, so the subagent inherits your parent chat model. Both values mean the same thing, and neither is a model name. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every [`/droid-stack:swarm`](../../skills/swarm/SKILL.md) worker unless a race names a model for each arm.
 
 ## Accept the verification offers, or don't
 
@@ -40,7 +39,7 @@ If you're new to droid-stack, say yes. An agent that can check its own work keep
 
 Then setup offers once to generate a formal verification skill with [`/droid-stack:create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md), unless the project already has one. Tests check the cases someone thought to write. A formal verification skill checks one key property of your code, such as "a job never runs twice at once", in every case within a stated scope. Say yes when your code has concurrency, retries, a state machine, or a parser, where a bug is costly and tests rarely reach the case that breaks. Otherwise say no, and run it later if that changes. [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers it.
 
-After setup, start a new chat. The model rule applies to new sessions.
+After setup, start a new session. The model rule applies to new sessions.
 
 ## Keep the cost in check
 
@@ -56,11 +55,11 @@ droid-stack spends extra tokens on subagents and review panels. That's the price
 Pick something real but small, and describe it the way you'd describe it to a colleague:
 
 ```text
-/droid-mode add a --json flag to this command. text output stays byte-identical. verify both.
+/droid-stack:droid-mode add a --json flag to this command. text output stays byte-identical. verify both.
 ```
 
 Watch the todo list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
 
-From here you can type normal follow-ups. To keep [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md) on for the whole chat, pick it from the `/` menu with Option+Enter (Mac) or Alt+Enter (Windows) instead of Enter. That makes it a [Custom Mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which stays in context on every turn until you exit it. Custom Modes are available in the Agents Window and the CLI. Plain Enter attaches the skill to one message, and it fades as the chat moves on.
+From here you can type normal follow-ups. Once [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md) loads, its text stays in the conversation, so later turns keep its rules. After `/clear`, or a compaction that drops it, type `/droid-stack:droid-mode` again.
 
-Next: [Route work through `/droid-mode`](02-droid-mode.md).
+Next: [Route work through `/droid-stack:droid-mode`](02-droid-mode.md).

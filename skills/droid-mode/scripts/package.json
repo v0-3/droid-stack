@@ -1,5 +1,5 @@
 {
-  "name": "@cursor-skill/droid-mode-tools",
+  "name": "@droid-stack/droid-mode-tools",
   "private": true,
   "type": "module",
   "scripts": {

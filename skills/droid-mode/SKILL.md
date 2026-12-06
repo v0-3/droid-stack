@@ -1,40 +1,39 @@
 ---
 name: droid-mode
-description: droid's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for droid, /droid-mode, or requests to work in this style.
+description: Rigorous engineering mode. Matches the task to a playbook, applies the droid principles, delegates deliberately, writes simple code, and verifies on the real artifact. Use for /droid-stack:droid-mode or requests to work in the droid style.
+argument-hint: "<task>"
 disable-model-invocation: true
-icon: crown
-color: yellow
 ---
 
 # Droid mode
 
-Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `droid-agent` prompt.
+This skill's folder is `${CLAUDE_SKILL_DIR}`. If that placeholder reads literally, the folder is the one that holds the file you read. Bundled skills live at `../<name>/SKILL.md` from this folder. A linked skill is a droid-stack skill: Read its SKILL.md and follow it, because the Skill tool refuses droid-stack skills the user did not type. When you tell the user to run one, write `/droid-stack:<name>`.
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
+The Principles section below grounds every trigger. End the final report with one line, `Principles: <name> (<the choice it changed>), ...`. Cite only principles whose file you read this session.
 
 The remaining triggers live only here:
 
-- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a Agent subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `droid-agent`.
+- First message → restate the user's goal and the smallest change that meets it in one line, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
+- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `droid-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → [architect](../architect/SKILL.md). Fan-out → [swarm](../swarm/SKILL.md). Bakeoff → [arena](../arena/SKILL.md). Contested design → [interrogate](../interrogate/SKILL.md).
 - Prose, your reply included → [unslop](../unslop/SKILL.md). Docs, PR descriptions, commit messages → [technical-writing](../technical-writing/SKILL.md).
-- Before commit → [`/droid-stack:deslop`](../deslop/SKILL.md) from the `cursor-team-kit` plugin. Before review → [no-comments](../no-comments/SKILL.md).
-- Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
+- Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md).
+- Shipping UI / IDE / CLI → [control-ui](../control-ui/SKILL.md) or [control-cli](../control-cli/SKILL.md).
 - A number you measured → [benchmark-checklist](../benchmark-checklist/SKILL.md).
-- PR status → the **Babysit** playbook, not Cursor's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
-- Bot review comments → judge each on its merits.
+- PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
+- Bot review comments → judge each on its merits, per `references/review-bot-triage.md`.
 - Long or unattended work → [show-me-your-work](../show-me-your-work/SKILL.md).
 
 ## Principles
 
-Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
+Read the leaf file in full for any principle you apply. Each entry names when it applies. Each leaf is `principles/<title>.md`, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
 
 **Core**
 
-- **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add abstractions, layers, or signal threading. Bias to deletion and the smallest change that solves the problem.
+- **Laziness Protocol.** Refactoring, sizing a diff, choosing what to build, or tempted to add abstractions, layers, or signal threading. Stop at the first rung that holds: no code, existing code, standard library, installed dependency, one line, minimum new code.
 - **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
 - **Redesign from First Principles.** Integrating a new requirement into an existing design. Redesign as if it had been foundational from day one.
 - **Attack the Premise.** Two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it.
@@ -58,7 +57,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 - **Prove It Works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
 - **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
-- **Sequence Work into Verifiable Units** (the **sequence-verifiable-units** principle). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
+- **Sequence Work into Verifiable Units** (`principles/sequence-verifiable-units.md`). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
 - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
 - **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
 
@@ -83,28 +82,28 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use `subagent_type: "droid-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives [`/droid-stack:droid-mode`](SKILL.md) runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it.
+**Use `subagent_type: "droid-stack:droid-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/droid-stack:droid-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it. Locating code (where is X, what calls Y, which tests cover Z) goes to `droid-stack:droid-scout`, whose `path:line` table feeds the next step.
 
-**Defaults for every `Agent` call.** `run_in_background: true`, agent mode (readonly strips MCP), file pointers not inlined context, and an explicit model per role, Project workers included. [`/droid-stack:setup-droid-stack`](../setup-droid-stack/SKILL.md) writes `~/.claude/rules/droid-stack-models.md`, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn `general-purpose`, because `droid-agent` defaults to Opus 5.5. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun [`/droid-stack:setup-droid-stack`](../setup-droid-stack/SKILL.md).
+**Defaults for every `Agent` call.** File pointers, not inlined context. An explicit `model` and `effort` per role. Read-only work runs as `droid-stack:droid-scout` or `Explore`; say "do not edit files" in the brief and check `git status` afterward. Parallel writers get `isolation: "worktree"`, with the branch or commit to start from named in the brief. [`/droid-stack:setup-droid-stack`](../setup-droid-stack/SKILL.md) writes `~/.claude/rules/droid-stack-models.md`. Its role lines, `<model> <effort>`, override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model`. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and mechanical edits and verification read `swarm workers`.
 
-- Code, prose, and judgment: `claude-opus-5-5-xhigh-fast`.
-- Trivial mechanical edits: `claude-opus-5-5-high-fast`.
-- Diverse review and design panels: one runner each on `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, and `gemini-4-neon-xhigh`.
+- Code, prose, and judgment: `opus xhigh`.
+- Mechanical edits and verification: `sonnet high`.
+- Diverse review and design panels: one runner each on `fable high`, `opus high`, and `sonnet high`.
 
-**Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
+**Fable is an exception.** It runs outside a panel only when the user named it for this task or two `opus xhigh` runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
 
-**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The [`/droid-stack:setup-droid-stack`](../setup-droid-stack/SKILL.md) budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Opus 5.5 always runs its `-fast` slug. Verification always runs on the `swarm workers` model, `claude-opus-5-5-high-fast` by default. A Gemini seat runs at `gemini-4-neon-xhigh` unless its line names another level. If the Agent tool rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.
+**Match the model to the job.** Start from the role's line or default, keep its model, and set the effort the job needs. The setup budget sets each role's starting effort. Panel seats keep their listed effort. Raise any other role one step, up to `xhigh`, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above `xhigh`. If the Agent tool rejects a model or effort, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid effort of the same model, then omit `model`. Say so.
 
-You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
+You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another model family.
 
-**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
+**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Continue an existing subagent with `SendMessage` only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
 ## Writing the reply
 
-Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
+The droid core sets the voice. On top of it: no long dash and no colon as a connector. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todo list first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the [figure-it-out](../figure-it-out/SKILL.md) skill.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todo list first: `TodoWrite` when the session has it, otherwise a checklist in your reply that you update at each phase. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the [figure-it-out](../figure-it-out/SKILL.md) skill.
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.

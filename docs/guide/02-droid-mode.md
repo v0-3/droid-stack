@@ -32,7 +32,7 @@ The diagram shows the common routes. There are also playbooks for hillclimbing a
 You don't write a spec. You say what's wrong or what you want, plus anything you already know that saves the agent time:
 
 ```text
-/droid-mode users get two notifications after a retry. repro first, then fix and verify.
+/droid-stack:droid-mode users get two notifications after a retry. repro first, then fix and verify.
 ```
 
 That's a Bug fix prompt. "repro first" is a real constraint, not politeness, and the playbook honors it. Watch the todo list fill with the Bug fix steps.
@@ -50,7 +50,7 @@ A useful prompt carries up to five things, and each one fits in a sentence:
 Here's one prompt with all five:
 
 ```text
-/droid-mode the csv export drops its last row since yesterday's deploy. failing job id is 4812. repro first, then fix. done means the 60k-row fixture exports every row. show me the row counts before and after.
+/droid-stack:droid-mode the csv export drops its last row since yesterday's deploy. failing job id is 4812. repro first, then fix. done means the 60k-row fixture exports every row. show me the row counts before and after.
 ```
 
 Two things are worth leaving out:
@@ -61,7 +61,7 @@ Two things are worth leaving out:
 For a noisy report, such as a long thread or a vague bug, make the restatement the first step:
 
 ```text
-/droid-mode read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
+/droid-stack:droid-mode read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
 ```
 
 A misreading shows up in the restatement, before any code exists. Correct it there, and it costs you one message instead of one wrong fix. For the restatement alone, with no playbook, run [`/droid-stack:in-your-own-words`](../../skills/in-your-own-words/SKILL.md). It restates what the agent thinks your goals are and what problem you're trying to solve.
@@ -69,7 +69,7 @@ A misreading shows up in the restatement, before any code exists. Correct it the
 When you're unsure whether a prompt is aimed right, run [`/droid-stack:sharpen`](../../skills/sharpen/SKILL.md) on it before you send it:
 
 ```text
-/sharpen write a migration guide for the v2 config format.
+/droid-stack:sharpen write a migration guide for the v2 config format.
 ```
 
 The agent says what a top professional would do that you didn't ask for, the rawest material they would start from, the methods and tools they would use, and what other than you or the agent would show the result is right. Then it rewrites your prompt to ask for exactly that, deeper but not bigger. The rewrite asks the agent to prototype any choice an experiment can settle and to recommend an option from what it observed, and it leaves product and preference choices to you. It doesn't do the task. Read the rewrite, then send it, for example with [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md).
@@ -77,7 +77,7 @@ The agent says what a top professional would do that you didn't ask for, the raw
 When you can't name what you're after, run [`/droid-stack:reframe`](../../skills/reframe/SKILL.md) on your own description and files first:
 
 ```text
-/reframe the settings page saves some fields right away and others only on submit, and people lose edits.
+/droid-stack:reframe the settings page saves some fields right away and others only on submit, and people lose edits.
 ```
 
 The agent gives 8 to 12 expert terms, ranked by how much each would change what you build. Each comes with the part of your description it names, a real project that uses it, with the link checked, and what it lets you ask an agent for. It also borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, and says where each analogy breaks. Then it rewrites your description with the new words. Send the rewrite, or run [`/droid-stack:sharpen`](../../skills/sharpen/SKILL.md) on it.
@@ -87,7 +87,7 @@ The agent gives 8 to 12 expert terms, ranked by how much each would change what 
 When the conversation already carries the context, the prompt shrinks to almost nothing. All of these are enough:
 
 ```text
-/droid-mode do it
+/droid-stack:droid-mode do it
 ```
 
 ```text
@@ -98,26 +98,24 @@ continue
 keep going until done
 ```
 
-Short works because the playbook holds the structure, and a Custom Mode keeps [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md) in context on every turn. [Set up droid-stack](01-setup.md#run-your-first-task) shows how to start one. Your words carry the intent, and the skill carries the rigor.
+Short works because the playbook holds the structure, and [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md) stays in the conversation once loaded. [Set up droid-stack](01-setup.md#run-your-first-task) covers when to load it again. Your words carry the intent, and the skill carries the rigor.
 
 ## Switch tasks with "new task"
 
 A long chat accumulates context from the last task. When you change subjects, say so:
 
 ```text
-/droid-mode new task. figure out why the cache entry survives logout. don't change any code yet.
+/droid-stack:droid-mode new task. figure out why the cache entry survives logout. don't change any code yet.
 ```
 
 "new task" tells [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md) to re-match rather than continue the prior playbook. "don't change any code yet" pins this one to Investigation. Without those two phrases, a mode mid-Feature tends to treat your question as the next feature step.
 
-## Give parallel work its own machine
+## Give parallel work its own worktree
 
-If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. The cleanest isolation is a [cloud subagent](https://cursor.com/docs/subagents#cloud-subagents). Each one gets its own VM and branch, so it can install dependencies, run your app, and record video of the result without touching your machine. Type `/in-cloud` before the task, or ask the parent chat to hand work to cloud subagents.
-
-When the work has to stay local, ask for a worktree up front:
+If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. Give each one its own git worktree. A subagent spawned with `isolation: "worktree"` gets a fresh worktree and branch, so its edits never touch yours. For a task you start yourself, ask for a worktree up front:
 
 ```text
-/droid-mode new task. branch off <base> in a fresh worktree, then port the parser change there.
+/droid-stack:droid-mode new task. branch off <base> in a fresh worktree, then port the parser change there.
 ```
 
 Each task in its own branch and worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. The [Opening a PR playbook](../../skills/droid-mode/playbooks/opening-a-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
@@ -125,7 +123,7 @@ Each task in its own branch and worktree means no agent stomps another's files. 
 Worktrees accumulate. When disk gets tight, ask:
 
 ```text
-/droid-mode what's eating my disk? prune the worktrees that are safe to prune.
+/droid-stack:droid-mode what's eating my disk? prune the worktrees that are safe to prune.
 ```
 
 The [Worktree cleanup playbook](../../skills/droid-mode/playbooks/worktree-cleanup.md) classifies every worktree by merge state, uncommitted work, and which chats still touch it. It deletes only what that evidence clears and pauses for your call on anything holding uncommitted work.
@@ -135,12 +133,12 @@ The [Worktree cleanup playbook](../../skills/droid-mode/playbooks/worktree-clean
 When you step away, say what done means and go:
 
 ```text
-/droid-mode im stepping away. keep going until the migration check reports zero old callers. log your decisions.
+/droid-stack:droid-mode im stepping away. keep going until the migration check reports zero old callers. log your decisions.
 ```
 
 Work you'll review later routes through [`/droid-stack:figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs the run's phases and keeps a [`/droid-stack:show-me-your-work`](../../skills/show-me-your-work/SKILL.md) decision log. [Run work while you sleep](07-overnight.md) covers the full overnight contract.
 
-**Pitfall:** don't enumerate skills in your prompt ("use /architect, then /arena, then /interrogate..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
+**Pitfall:** don't enumerate skills in your prompt ("use /droid-stack:architect, then /droid-stack:arena, then /droid-stack:interrogate..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
 
 Read [`droid-mode`](../../skills/droid-mode/SKILL.md) itself for the full routing rules.
 

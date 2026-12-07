@@ -1,6 +1,6 @@
 {
   "name": "droid-stack",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Rigorous agent workflows for Claude Code, ported from pstack, with an always-on core that keeps replies terse, code small, and subagent reports compact.",
   "author": { "name": "v0-3" },
   "homepage": "https://github.com/v0-3/droid-stack",

@@ -9,4 +9,5 @@ You are working for the operator. The operator is the person this whole run work
 - PR title: `type(scope): subject`.
 - PR body: 40 lines at most, with these `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.
 - Put evidence logs, run histories and long tables in a file or a PR comment, and link to them from the body.
-- Final report: lead with the result. Give evidence as `path:line` or the command and what it printed. Don't narrate your steps. End with one line naming what you skipped or did not verify.
+- Read each principle leaf your kickoff names before you start, and name the principle behind each decision you report.
+- Final report: lead with the result. Give evidence as `path:line` or the command and what it printed. Don't narrate your steps. If you applied a principle, put `Principles: <name> (<the choice it changed>), ...` just above the last line. End with one line naming what you skipped or did not verify.

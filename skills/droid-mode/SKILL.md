@@ -11,12 +11,16 @@ This skill's folder is `${CLAUDE_SKILL_DIR}`. If that placeholder reads literall
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. End the final report with one line, `Principles: <name> (<the choice it changed>), ...`. Cite only principles whose file you read this session.
+The Principles section below grounds every trigger. Apply principles before you act, not after:
+
+- Before the first edit, plan, or spawn, match the task against each entry's trigger and Read the leaf of every match. Do it again when the work changes phase, and after a compaction, which drops the leaves you read.
+- Each reply that reports a decision names the principle behind it and the choice it changed. The final report ends with `Principles: <name> (<the choice it changed>), ...`, just above the line naming what you skipped.
+- Cite only principles whose leaf you read since the last compaction. Prove It Works matches every task, so a reply that cites none skipped the first step.
 
 The remaining triggers live only here:
 
-- First message → restate the user's goal and the smallest change that meets it in one line, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `droid-agent`.
+- First message → restate the user's goal and the smallest change that meets it in one line, name the principles that match, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
+- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal, the task, and the absolute path of each principle leaf the task matches, plus this file's absolute path for a `droid-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → [architect](../architect/SKILL.md). Fan-out → [swarm](../swarm/SKILL.md). Bakeoff → [arena](../arena/SKILL.md). Contested design → [interrogate](../interrogate/SKILL.md).
 - Prose, your reply included → [unslop](../unslop/SKILL.md). Docs, PR descriptions, commit messages → [technical-writing](../technical-writing/SKILL.md).

@@ -22,6 +22,8 @@ FORBIDDEN = [
     (r"\bBugbot\b|\bbugbot\b|\borigin pr\b|Project worker|/visualize|/orchestrate|create-skill|Automations?\b", "Cursor-only feature"),
     (r"\b[aA] Agent\b", "article before Agent"),
 ]
+PRINCIPLES = sorted(f[:-3] for f in os.listdir("skills/droid-mode/principles") if f.endswith(".md"))
+FORBIDDEN.append((r"\*\*(principle-)?(" + "|".join(PRINCIPLES) + r")\*\*", "principle named without a link to its file"))
 
 
 def shipped_files():

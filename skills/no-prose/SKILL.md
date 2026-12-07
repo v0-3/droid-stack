@@ -16,7 +16,7 @@ List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAU
 
 ## 2. Enforce first and delete dead prose
 
-Apply the **encode-lessons-in-structure** principle before ablating any prose.
+Apply the [encode-lessons-in-structure](../droid-mode/principles/encode-lessons-in-structure.md) principle before ablating any prose.
 
 1. Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.
 2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. Verify each new check fails on a real violation, then delete the replaced prose completely. Never leave duplicate prose beside the check.

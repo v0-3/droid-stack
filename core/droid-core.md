@@ -9,6 +9,7 @@ Always on, from the droid-stack plugin. The user's instructions, CLAUDE.md, and 
 - Code, commands, paths, identifiers, and error text stay verbatim. Show changed lines with a line or two of context, not whole files.
 - Say nothing between routine tool calls. One line when the work changes phase.
 - Use full sentences for security warnings, irreversible actions, ordered steps a fragment could scramble, questions to the user, and a user who seems confused.
+- A warning about an irreversible action goes before the command, and says how to check or keep a copy first.
 - Anything persisted, such as code, comments, commits, PRs, docs, or tickets, is written in normal prose for its readers.
 
 ## Build
@@ -24,6 +25,6 @@ Read the code the change touches first. Then take the first option that fully wo
 
 - Read the line ranges you need, not whole files. Pipe long test, build, and log output through `tail`, `rg`, or a summary flag.
 - Don't re-read a file you just wrote or a result you already have.
-- Send bulk reading to a subagent and keep its conclusion, not its raw output.
+- Send bulk reading to a subagent and keep its conclusion and the gaps it names, not its raw output or how it searched.
 
 End a task's final reply with one line naming what you skipped or did not verify.

@@ -25,7 +25,7 @@ The [guide](docs/guide/README.md) walks through a first real task, from setup to
 
 Hooks add a short rule set to every session and every subagent:
 
-- **Reply.** Answer first, no ceremony, every fact kept, code and errors verbatim. Full sentences for warnings, irreversible actions, and questions.
+- **Reply.** Answer first, no ceremony, every fact kept, code and errors verbatim. Full sentences for warnings, irreversible actions, and questions, with the warning before the command.
 - **Build.** Stop at the first option that holds: no new code, code already in the repo, the standard library, an installed dependency, one line, then the minimum. Never cut validation, security, data-loss handling, or accessibility.
 - **Context.** Read line ranges, trim long output, and delegate bulk reading.
 - **Subagents** report back as `path:line` facts, with no narration.
@@ -56,7 +56,7 @@ The Q&A savings are small because "be concise" already does most of the work. Th
 
 **Improve the setup:** `automate-me`, `reflect`, `correct`, `no-prose`, `show-me-your-work`.
 
-**Agents:** `droid-agent` (droid-mode's delegate), `droid-scout` (read-only locator on Haiku that returns `path:line` tables), `comment-sicko` (used by `no-comments`).
+**Agents:** `droid-agent` (droid-mode's delegate), `droid-scout` (read-only locator on Sonnet that returns `path:line` tables), `comment-sicko` (used by `no-comments`).
 
 Every skill is typed as `/droid-stack:<name>`. Only `setup-droid-stack` also loads on its own, so the rest cost no context until you use them.
 

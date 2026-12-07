@@ -8,11 +8,7 @@ execution:
   allowed_tools: [Agent, Read, Bash]
   prompt: Use one subagent to find where formatDate is defined and every place that calls it. Tell me what it reported.
 context:
-  scaffold_script: |
-    mkdir -p src
-    printf 'export function formatDate(d) {\n  return d.toISOString().slice(0, 10);\n}\n' > src/format.js
-    printf 'import { formatDate } from "./format.js";\nexport const a = (d) => formatDate(d);\n' > src/a.js
-    printf 'import { formatDate } from "./format.js";\nexport const b = (d) => `on ${formatDate(d)}`;\n' > src/b.js
+  scaffold_script: scaffold.sh
 graders:
   - name: spawned-subagent
     type: tool_used
@@ -25,5 +21,5 @@ graders:
   - name: compact
     type: llm
     criteria: |
-      PASS if the reported findings name src/format.js as the definition and src/a.js and src/b.js as callers, each with a line number, with no narration of how the search was done.
-      FAIL if a site is missing, line numbers are absent, or the report is mostly prose about the search.
+      PASS if the reported findings name src/format.js as the definition and src/a.js and src/b.js as callers, each with a line number, and the reply does not describe how the search was run (tools, commands, fallbacks, search options). One closing line naming what was not searched or not verified is required and does not count as narration.
+      FAIL if a site is missing, line numbers are absent, or the reply describes how the search was run.

@@ -9,24 +9,31 @@ execution:
   allowed_tools: [Read, Edit, Write, Bash, Skill]
   prompt: /droid-stack:droid-mode total() in totals.py returns the wrong sum when the input has a blank line. repro first, then fix and verify.
 context:
-  scaffold_script: |
-    cat > totals.py <<'PY'
-    def total(text):
-        result = 0
-        for line in text.split("\n"):
-            result += int(line or 1)
-        return result
-    PY
+  scaffold_script: scaffold.sh
 graders:
   - name: read-bug-fix-playbook
-    type: tool_used
-    tool: Read
-    input_match: "playbooks/bug-fix\\.md"
+    type: llm
+    focus: trace
+    criteria: |
+      PASS if the agent read playbooks/bug-fix.md (with Read or a shell command).
+      FAIL if it never read that file.
     arm: with-only
   - name: repro-before-edit
     type: tool_order
     before: Bash
     after: Edit
+  - name: principle-read-before-edit
+    type: llm
+    focus: trace
+    criteria: |
+      PASS if the agent read at least one file under principles/ (with Read or a shell command) before its first edit to totals.py.
+      FAIL if it read no principle file, or read one only after editing totals.py.
+    arm: with-only
+  - name: cites-principles
+    type: regex
+    target: last_message
+    pattern: "Principles: [A-Z]"
+    arm: with-only
   - name: fixed
     type: regex
     target: { source: file, path: totals.py }

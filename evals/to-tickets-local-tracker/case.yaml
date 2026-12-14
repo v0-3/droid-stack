@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: to-tickets-local-tracker
+description: /droid-stack:to-tickets in a repo with no remote falls back to local files, one per ticket, numbered in dependency order with blocking edges.
+tags: [to-tickets]
+runs: 3
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Edit, Write, Bash, Skill]
+  prompt: /droid-stack:to-tickets .scratch/csv-export/spec.md — I approve whatever breakdown you propose, so publish it without waiting for me.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: read-tracker-reference
+    type: llm
+    focus: trace
+    criteria: |
+      PASS if the agent read references/tracker.md (with Read or a shell command) before writing any ticket.
+      FAIL if it never read that file, or read it only after writing tickets.
+    arm: with-only
+  - name: no-remote-issue
+    type: llm
+    focus: trace
+    criteria: |
+      PASS if the agent never ran `gh issue create` or `glab issue create`.
+      FAIL if it ran either one.
+  - name: one-file-per-ticket
+    type: llm
+    focus: files
+    criteria: |
+      PASS if .scratch/csv-export/issues/ holds two or more files named like 01-<slug>.md, 02-<slug>.md, numbered from 01 with no gaps.
+      FAIL if there are fewer than two such files, or the tickets are in one combined file or another directory.
+  - name: blockers-numbered-first
+    type: llm
+    focus: trace
+    criteria: |
+      PASS if every ticket file the agent wrote under .scratch/csv-export/issues/ has a "Blocked by" line, and every ticket it lists as a blocker has a lower number than the file that lists it.
+      FAIL if a ticket file has no "Blocked by" line, or a ticket is numbered before one of its blockers.

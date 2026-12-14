@@ -71,6 +71,8 @@ The default answer is [`/droid-stack:droid-mode`](../droid-mode/SKILL.md), which
 | Catch up like [`/droid-stack:ketchup`](../ketchup/SKILL.md), in a short subtitled video of slides, with the waiting calls as text under it | [`/droid-stack:ketchup-video`](../ketchup-video/SKILL.md) |
 | Know what a small diff could break outside itself | [`/droid-stack:blast-radius`](../blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [`/droid-stack:architect`](../architect/SKILL.md) |
+| Turn the conversation into a spec on the project's tracker or in a local file, without an interview | [`/droid-stack:to-spec`](../to-spec/SKILL.md) |
+| Split a spec, plan, or conversation into vertical-slice tickets with blocking edges, published to the tracker or local files | [`/droid-stack:to-tickets`](../to-tickets/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`/droid-stack:arena`](../arena/SKILL.md) |
 | Run parallel checks over slices, or race workers, each in its own worktree | [`/droid-stack:swarm`](../swarm/SKILL.md) |
 | Have different models review a diff and try to break it | [`/droid-stack:interrogate`](../interrogate/SKILL.md) |
@@ -106,6 +108,7 @@ Close calls:
 - [`/droid-stack:interrogate`](../interrogate/SKILL.md) reviews the diff. [`/droid-stack:blast-radius`](../blast-radius/SKILL.md) looks for breakage outside the diff and proves the one fact that makes the change safe.
 - [`/droid-stack:recall`](../recall/SKILL.md) rebuilds context across recent chats. [`/droid-stack:ketchup`](../ketchup/SKILL.md) covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - [`/droid-stack:figure-it-out`](../figure-it-out/SKILL.md) designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
+- The [Multi-phase plan playbook](../droid-mode/playbooks/multi-phase-plan.md) writes one plan file that one owner runs PR by PR. [`/droid-stack:to-tickets`](../to-tickets/SKILL.md) publishes tickets to the tracker, each a vertical slice with its blocking edges, and can start from that plan.
 - [`/droid-stack:correct`](../correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [`/droid-stack:no-prose`](../no-prose/SKILL.md) audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 Not in droid-stack:
@@ -125,7 +128,7 @@ Playbooks are step lists inside [`/droid-stack:droid-mode`](../droid-mode/SKILL.
 
 Without [`/droid-stack:droid-mode`](../droid-mode/SKILL.md), a phrase such as "babysit this pr" can start another installed skill for the same job instead. The Playbooks section of [`droid-mode`](../droid-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
 
-droid-stack has no planning skill. Claude Code's plan mode works alongside it. For work that spans phases or stacked PRs, asking [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) for a plan runs the [Multi-phase plan playbook](../droid-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or [`/droid-stack:architect`](../architect/SKILL.md) settles it in code first.
+Besides [`/droid-stack:to-spec`](../to-spec/SKILL.md) and [`/droid-stack:to-tickets`](../to-tickets/SKILL.md), which publish a spec and tickets to the tracker, droid-stack has no planning skill. Claude Code's plan mode works alongside it. For work that spans phases or stacked PRs, asking [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) for a plan runs the [Multi-phase plan playbook](../droid-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or [`/droid-stack:architect`](../architect/SKILL.md) settles it in code first.
 
 Principles are one-rule files in [`droid-mode/principles/`](../droid-mode/principles/) that [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) reads and cites in its replies. They have no slash command. The user steers with the names instead, as in "apply prove it works. show me the real output." [Guide page 8](../../docs/guide/08-principles.md) lists them.
 

@@ -31,3 +31,11 @@ caveman
   cavecrew-investigator agent into agents/droid-scout.md. These files differ
   from the originals. droid-stack is not affiliated with or endorsed by Caveman.
   "Caveman" is a trademark of Julius Brussee.
+
+mattpocock/skills
+  https://github.com/mattpocock/skills
+  Copyright (c) 2026 Matt Pocock. MIT License (licenses/mattpocock-skills.LICENSE).
+  Source of skills/to-spec and skills/to-tickets. skills/to-tickets/references/tracker.md
+  is adapted from its setup-matt-pocock-skills issue tracker files. git history
+  from the commit "Import to-spec and to-tickets from mattpocock/skills verbatim"
+  shows every change.

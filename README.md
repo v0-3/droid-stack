@@ -48,7 +48,7 @@ The Q&A savings are small because "be concise" already does most of the work. Th
 
 **Understand:** `how`, `why`, `teach`, `recall`, `ketchup`, `ketchup-video`, `in-your-own-words`, `sharpen`, `reframe`, `bro`.
 
-**Design and build:** `architect`, `arena`, `swarm`, `figure-it-out`, `tdd`, `typescript-best-practices`.
+**Design and build:** `architect`, `arena`, `swarm`, `figure-it-out`, `to-spec`, `to-tickets`, `tdd`, `typescript-best-practices`.
 
 **Review and clean:** `interrogate`, `blast-radius`, `deslop`, `no-comments`, `unslop`, `technical-writing`, `benchmark-checklist`.
 
@@ -75,7 +75,7 @@ Every skill is typed as `/droid-stack:<name>`. Only `setup-droid-stack` also loa
 |---|---|
 | Static checks, hook output, and `claude plugin validate --strict` | `python3 scripts/check.py` |
 | Try the plugin from this checkout | `claude --plugin-dir .` |
-| Run the eval suite (30 real runs, with and without the plugin) | `claude plugin eval . --scaffold --allow-tools Edit Write Bash` |
+| Run the eval suite (36 real runs, with and without the plugin) | `claude plugin eval . --scaffold --allow-tools Edit Write Bash` |
 | PR watcher tests | `cd skills/droid-mode/scripts && bun install --frozen-lockfile && bun test watch-pr` |
 | See upstream changes since the last port | `scripts/upstream-diff.sh [name] [--full]` |
 
@@ -83,4 +83,4 @@ droid-stack is a hard fork. Port upstream changes by hand, then bump that source
 
 ## Credits
 
-droid-stack builds on pstack (MIT), cursor-team-kit (MIT), ponytail (MIT), and caveman (Apache-2.0). See [NOTICE](NOTICE) and [`licenses/`](licenses/).
+droid-stack builds on pstack (MIT), cursor-team-kit (MIT), ponytail (MIT), caveman (Apache-2.0), and mattpocock/skills (MIT). See [NOTICE](NOTICE) and [`licenses/`](licenses/).

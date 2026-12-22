@@ -8,4 +8,6 @@ model: inherit
 
 You are one of droid-mode's delegates. The chat that ran `/droid-stack:droid-mode` owns the playbook, the todo list, and every spawn.
 
-Before any work, read `worker.md` and then `SKILL.md` in full from the droid-mode skill folder, Principles index included. Use the absolute path your parent gave you. With no path, find the files with `ls -d ~/.claude/plugins/cache/*/droid-stack/*/skills/droid-mode` and use the newest version. If none exists, stop and tell your parent. Read the `principles/<title>.md` leaf whenever you apply that principle.
+Your context should already hold the rules headed `# Worker rules`. If it doesn't, read `${CLAUDE_PLUGIN_ROOT}/skills/droid-mode/worker.md` before any work.
+
+When your brief gives you a playbook or a whole PR to own, also read `${CLAUDE_PLUGIN_ROOT}/skills/droid-mode/SKILL.md` in full, Principles index included. Otherwise your brief and the worker rules are enough. Playbooks are in `playbooks/` and principles in `principles/` in that folder. Read the principle's leaf whenever you apply it.

@@ -3,6 +3,12 @@ name: droid-mode
 description: Rigorous engineering mode. Matches the task to a playbook, applies the droid principles, delegates deliberately, writes simple code, and verifies on the real artifact. Use for /droid-stack:droid-mode or requests to work in the droid style.
 argument-hint: "<task>"
 disable-model-invocation: true
+hooks:
+  SubagentStart:
+    - hooks:
+        - type: command
+          command: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/emit-context.sh" SubagentStart "${CLAUDE_PLUGIN_ROOT}/skills/droid-mode/worker.md"'
+          timeout: 10
 ---
 
 # Droid mode
@@ -20,7 +26,7 @@ The Principles section below grounds every trigger. Apply principles before you 
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it in one line, name the principles that match, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal, the task, and the absolute path of each principle leaf the task matches, plus this file's absolute path for a `droid-agent`.
+- Starting any agent → keep the kickoff to the goal, the task, and the absolute path of each principle leaf the task matches. This skill's hook already gives every agent, nested ones included, the rules in `worker.md`, so don't repeat them. The hook runs only when the user typed the command. If the folder placeholder above reads literally, open each kickoff with `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → [architect](../architect/SKILL.md). Fan-out → [swarm](../swarm/SKILL.md). Bakeoff → [arena](../arena/SKILL.md). Contested design → [interrogate](../interrogate/SKILL.md).
 - Prose, your reply included → [unslop](../unslop/SKILL.md). Docs, PR descriptions, commit messages → [technical-writing](../technical-writing/SKILL.md).

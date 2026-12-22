@@ -67,6 +67,14 @@ for path in shipped_files():
             if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), target))):
                 problems.append(f"{path}:{n}: broken link {href}")
 
+for path in shipped_files():
+    if not path.endswith((".md", ".json")):
+        continue
+    for n, line in enumerate(text(path).splitlines(), 1):
+        for target in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", line):
+            if not os.path.exists(target):
+                problems.append(f"{path}:{n}: no such plugin file {target}")
+
 for name in sorted(os.listdir("skills")):
     skill = f"skills/{name}/SKILL.md"
     if not os.path.isfile(skill):
@@ -112,6 +120,21 @@ for event in ("SessionStart", "SubagentStart"):
         problems.append(f"hooks/droid-core.sh {event} off: printed context")
     if hook(event, "loud").returncode == 0:
         problems.append(f"hooks/droid-core.sh {event} with an unknown intensity: exited 0")
+
+for event, path, heading in (
+    ("SubagentStart", "skills/droid-mode/worker.md", "# Worker rules"),
+    ("SessionStart", "skills/droid-mode/resume.md", "worker.md before anything else"),
+):
+    run = subprocess.run(["sh", "hooks/emit-context.sh", event, path], capture_output=True, text=True)
+    try:
+        output = json.loads(run.stdout)["hookSpecificOutput"]
+    except (json.JSONDecodeError, KeyError) as error:
+        problems.append(f"hooks/emit-context.sh {path}: bad output ({error}): {run.stdout[:80]!r}")
+        continue
+    if output["hookEventName"] != event or heading not in output["additionalContext"]:
+        problems.append(f"hooks/emit-context.sh {path}: {heading!r} missing for {event}")
+if subprocess.run(["sh", "hooks/emit-context.sh", "SessionStart", "no-such-file"], capture_output=True).returncode == 0:
+    problems.append("hooks/emit-context.sh with a missing file: exited 0")
 
 for problem in problems:
     print(f"FAIL {problem}")

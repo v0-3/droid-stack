@@ -10,6 +10,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/emit-context.sh\" SessionStart \"${CLAUDE_PLUGIN_ROOT}/skills/droid-mode/resume.md\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SubagentStart": [

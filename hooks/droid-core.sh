@@ -27,6 +27,4 @@ set -- "$core/droid-core.md"
 [ "$event" = SubagentStart ] && set -- "$@" "$core/droid-core-subagent.md"
 [ "$intensity" = ultra ] && set -- "$@" "$core/droid-core-ultra.md"
 
-context=$(cat "$@" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); print $0 "\\n" }')
-
-printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$event" "$context"
+exec sh "$(dirname "$0")/emit-context.sh" "$event" "$@"

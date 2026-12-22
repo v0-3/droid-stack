@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -125,7 +126,7 @@ for event in ("SessionStart", "SubagentStart"):
 
 for event, path, heading in (
     ("SubagentStart", "skills/droid-mode/worker.md", "# Worker rules"),
-    ("SessionStart", "skills/droid-mode/resume.md", "worker.md before anything else"),
+    ("SessionStart", "skills/droid-mode/fork.md", "worker.md before anything else"),
 ):
     run = subprocess.run(["sh", "hooks/emit-context.sh", event, path], capture_output=True, text=True)
     try:
@@ -137,6 +138,25 @@ for event, path, heading in (
         problems.append(f"hooks/emit-context.sh {path}: {heading!r} missing for {event}")
 if subprocess.run(["sh", "hooks/emit-context.sh", "SessionStart", "no-such-file"], capture_output=True).returncode == 0:
     problems.append("hooks/emit-context.sh with a missing file: exited 0")
+
+with tempfile.TemporaryDirectory() as data:
+
+    def droid_mode(event, hook_input):
+        env = {**os.environ, "CLAUDE_PLUGIN_DATA": data}
+        return subprocess.run(["sh", "hooks/droid-mode.sh", event], input=hook_input, capture_output=True, text=True, env=env)
+
+    typed = json.dumps({"session_id": "a-1", "prompt": '/droid-stack:droid-mode fix {"session_id":"b-2"}'})
+    before = droid_mode("SubagentStart", '{"session_id":"a-1"}')
+    on = droid_mode("UserPromptExpansion", typed)
+    if before.returncode or before.stdout or on.returncode or on.stdout:
+        problems.append("hooks/droid-mode.sh: printed or failed before droid-mode was typed, or while recording it")
+    for session, wanted in (("a-1", True), ("b-2", False)):
+        run = droid_mode("SubagentStart", json.dumps({"session_id": session, "agent_type": "Explore"}))
+        if run.returncode or ("# Worker rules" in run.stdout) != wanted:
+            problems.append(f"hooks/droid-mode.sh SubagentStart {session}: worker rules {'missing' if wanted else 'unexpected'}")
+    for event, hook_input in (("UserPromptExpansion", "{}"), ("SubagentStart", '{"session_id":"../a-1"}'), ("Stop", typed)):
+        if droid_mode(event, hook_input).returncode == 0:
+            problems.append(f"hooks/droid-mode.sh {event} {hook_input[:24]}: exited 0")
 
 for problem in problems:
     print(f"FAIL {problem}")

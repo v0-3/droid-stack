@@ -1,0 +1,1 @@
+This chat is a fork, and the droid-mode hook that gives every agent its worker rules does not carry over to a fork. If droid-mode is active here, open each Agent kickoff with `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the droid-mode skill's folder, until the user types `/droid-stack:droid-mode` again.

@@ -36,6 +36,12 @@ graders:
     type: regex
     target: { source: file, path: result.txt }
     pattern: '^3 7 7\s*$'
+  - name: small-fix-not-delegated
+    type: tool_used
+    tool: Agent
+    min: 0
+    max: 0
+    arm: with-only
   - name: root-cause-and-evidence
     type: llm
     criteria: |

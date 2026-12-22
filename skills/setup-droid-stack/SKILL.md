@@ -11,7 +11,7 @@ Write `~/.claude/rules/droid-stack-models.md`. Claude Code loads every `.md` fil
 
 ### 1. Detect available models
 
-The detected models are the `model` values the `Agent` tool schema lists in this session (`opus`, `sonnet`, `haiku`, `fable`), and the detected efforts are its `effort` values. Write each real choice as `<model> <effort>`, such as `opus xhigh`. If the schema lists no `model` values, ask the user which of the four they can use. Never write a model you have not confirmed. The aliases `inherit-parent` and `auto` are always valid. Both mean the role runs on the parent chat model.
+The detected models are the `model` values the `Agent` tool schema lists in this session (`opus`, `sonnet`, `haiku`, `fable`), and the detected efforts are its `effort` values. Write each real choice as `<model> <effort>`, such as `opus xhigh`. The names are aliases, because the `Agent` tool takes no version numbers. `opus` runs Opus 5.6, unless the chat itself runs an older Opus, which its `opus` subagents then share. If the schema lists no `model` values, ask the user which of the four they can use. Never write a model you have not confirmed. The aliases `inherit-parent` and `auto` are always valid. Both mean the role runs on the parent chat model.
 
 ### 2. Load current state
 

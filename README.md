@@ -75,7 +75,7 @@ Every skill is typed as `/droid-stack:<name>`. Only `typescript-best-practices` 
 |---|---|
 | Static checks, hook output, and `claude plugin validate --strict` | `python3 scripts/check.py` |
 | Try the plugin from this checkout | `claude --plugin-dir .` |
-| Run the eval suite (36 real runs, with and without the plugin) | `claude plugin eval . --scaffold --allow-tools Edit Write Bash --judge-model sonnet` |
+| Run the eval suite (42 real runs, with and without the plugin) | `claude plugin eval . --scaffold --allow-tools Edit Write Bash --judge-model sonnet` |
 | PR watcher tests | `cd skills/droid-mode/scripts && bun install --frozen-lockfile && bun test watch-pr` |
 | See upstream changes since the last port | `scripts/upstream-diff.sh [name] [--full]` |
 

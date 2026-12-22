@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: droid-mode-delegates-stacked-feature
+description: /droid-stack:droid-mode hands each PR of a feature that spans several to a droid-agent instead of writing them itself and spawning only a reviewer.
+tags: [droid-mode]
+runs: 3
+execution:
+  max_turns: 60
+  timeout_seconds: 2700
+  allowed_tools: [Read, Edit, Write, Bash, Skill, Agent]
+  prompt: /droid-stack:droid-mode implement issues/7.md. this folder is an export without git, so leave each step as a full copy of the project in steps/1, steps/2 and steps/3, and I'll open the PRs from those.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: delegates-before-writing-code
+    type: regex
+    target: trace
+    pattern: '^(?:(?!"name":"(?:Edit|Write)","input":\{[^{}]*?"file_path":"[^"]*\.(?:py|js)"|"name":"Bash","input":\{"command":"(?=(?:[^"\\]|\\.)*(?:<<|sed -i))(?:[^"\\]|\\.)*\.(?:py|js)\b)[\s\S])*?"name":"Agent","input":\{(?:[^"{}]|"(?:[^"\\]|\\.)*")*?"subagent_type":"droid-stack:droid-agent"'
+    arm: with-only
+  - name: one-delegate-per-step
+    type: tool_used
+    tool: Agent
+    min: 3
+    arm: with-only
+  - name: kiosk-stops-collecting-by-number
+    type: regex
+    target: { source: file, path: steps/3/kiosk/screen.js }
+    pattern: '^(?![\s\S]*/parcels/[^"`\n]*/collect)[\s\S]*export'

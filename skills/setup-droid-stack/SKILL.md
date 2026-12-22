@@ -1,6 +1,7 @@
 ---
 name: setup-droid-stack
 description: Configures which Claude model and effort droid-stack uses per role, at a chosen reasoning budget, and writes them to ~/.claude/rules/droid-stack-models.md. Use for /droid-stack:setup-droid-stack, "configure droid-stack models", "droid-stack budget", or changing droid-stack's model choices.
+disable-model-invocation: true
 ---
 
 # Setup droid-stack

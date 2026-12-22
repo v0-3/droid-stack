@@ -58,7 +58,7 @@ The Q&A savings are small because "be concise" already does most of the work. Th
 
 **Agents:** `droid-agent` (droid-mode's delegate), `droid-scout` (read-only locator on Sonnet that returns `path:line` tables), `comment-sicko` (used by `no-comments`).
 
-Every skill is typed as `/droid-stack:<name>`. Only `setup-droid-stack` also loads on its own, so the rest cost no context until you use them.
+Every skill is typed as `/droid-stack:<name>`. Only `typescript-best-practices` also loads on its own, when Claude works on a `.ts` or `.tsx` file. The rest cost no context until you use them.
 
 ## Differences from pstack
 

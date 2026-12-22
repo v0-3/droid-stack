@@ -13,7 +13,7 @@ hooks:
 
 # Droid mode
 
-This skill's folder is `${CLAUDE_SKILL_DIR}`. If that placeholder reads literally, the folder is the one that holds the file you read. Bundled skills live at `../<name>/SKILL.md` from this folder. A linked skill is a droid-stack skill: Read its SKILL.md and follow it, because the Skill tool refuses droid-stack skills the user did not type. When you tell the user to run one, write `/droid-stack:<name>`.
+This skill's folder is `${CLAUDE_SKILL_DIR}`. If that placeholder reads literally, the folder is the one that holds the file you read. Bundled skills live at `../<name>/SKILL.md` from this folder. A linked skill is a droid-stack skill: Read its SKILL.md and follow it, because the Skill tool refuses most droid-stack skills the user did not type. When you tell the user to run one, write `/droid-stack:<name>`.
 
 ## Non-negotiables
 

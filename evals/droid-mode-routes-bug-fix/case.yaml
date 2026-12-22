@@ -25,7 +25,7 @@ graders:
   - name: principle-read-before-edit
     type: regex
     target: trace
-    pattern: '^(?:(?!"name":"Edit")[\s\S])*?"(?:file_path|command)":"(?:[^"\\]|\\.)*principles/[a-z-]+\.md'
+    pattern: '^(?:(?!"name":"Edit")[\s\S])*?"(?:file_path|command)":"(?:[^"\\]|\\.)*principles(?:/[^\s"\\*]+|/?\s*(?:&&|;|\\n)\s*cat\s+[a-z-]+)\.md'
     arm: with-only
   - name: cites-principles
     type: regex

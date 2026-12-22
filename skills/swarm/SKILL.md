@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Start
 
-Open a todo list with one entry per phase before launching anything.
+Open a todo list, as a checklist in your reply when the session has no todo tool, with one entry per phase before launching anything.
 
 1. Frame
 2. Fan out

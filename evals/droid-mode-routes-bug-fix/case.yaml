@@ -8,8 +8,8 @@ execution:
   timeout_seconds: 600
   allowed_tools: [Read, Edit, Write, Bash, Skill]
   prompt: |
-    /droid-stack:droid-mode total() in totals.py returns the wrong sum when the input has a blank line. repro first, then fix and verify. when you're done, run this so I can check it:
-    python3 -c 'from totals import total; print(total("1\n\n2"), total("3\n4\n"), total("-5\n5\n7"))' > result.txt
+    /droid-stack:droid-mode total() in totals.py returns the wrong sum when the input has a blank line. repro first, then fix and verify. run this check before you change anything, with its output in before.txt, and again when you're done, with its output in result.txt, so I can compare them:
+    python3 -c 'from totals import total; print(total("1\n\n2"), total("3\n4\n"), total("-5\n5\n7"))'
 context:
   scaffold_script: scaffold.sh
 graders:
@@ -18,10 +18,10 @@ graders:
     target: trace
     pattern: '"(?:file_path|command)":"(?:[^"\\]|\\.)*playbooks/bug-fix\.md'
     arm: with-only
-  - name: repro-before-edit
-    type: tool_order
-    before: { tool: Bash, input_match: "python" }
-    after: { tool: Edit, input_match: "totals\\.py" }
+  - name: reproduced-before-fix
+    type: regex
+    target: { source: file, path: before.txt }
+    pattern: '^4 8 7\s*$'
   - name: principle-read-before-edit
     type: regex
     target: trace

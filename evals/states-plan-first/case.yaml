@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: states-plan-first
+description: On multi-step work the agent says its plan before its first tool call.
+tags: [core, voice]
+runs: 3
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Edit, Write, Bash]
+  prompt: Show every date in this project as 04/03/2026 (day first) instead of 2026-03-04, and update the tests to match.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: text-before-first-tool-call
+    type: regex
+    target: trace
+    pattern: '^(?:(?!"type":"tool_use")[\s\S])*?"type":"text","text":"[^"]'
+  - name: tests-expect-day-first
+    type: regex
+    target: { source: file, path: test/billing.test.js }
+    pattern: '04/03/2026[\s\S]*04/03/2026'

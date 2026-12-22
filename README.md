@@ -25,7 +25,7 @@ The [guide](docs/guide/README.md) walks through a first real task, from setup to
 
 Hooks add a short rule set to every session and every subagent:
 
-- **Reply.** Answer first, no ceremony, every fact kept, code and errors verbatim. Full sentences for warnings, irreversible actions, and questions, with the warning before the command.
+- **Reply.** Answer first, no ceremony, every fact kept, code and errors verbatim. Whole sentences, a short plan before multi-step work, and any warning before the command it guards.
 - **Build.** Stop at the first option that holds: no new code, code already in the repo, the standard library, an installed dependency, one line, then the minimum. Never cut validation, security, data-loss handling, or accessibility.
 - **Context.** Read line ranges, trim long output, and delegate bulk reading.
 - **Subagents** report back as `path:line` facts, with no narration.
@@ -37,10 +37,10 @@ What it costs and saves, measured with `claude -p` on Haiku and Sonnet:
 | Measure | Result |
 |---|---|
 | Input tokens added to every session, core off | +252 (pstack adds +330) |
-| Input tokens added to every session, core `full` | +942 |
-| Output tokens on 4 Q&A prompts, with the Concise output style already on | 1,332 off, 1,248 `full` (−6%), 1,250 `ultra` |
+| Input tokens added to every session, core `full` | +977 |
+| Output tokens on 4 Q&A prompts, with the Concise output style already on | 902 off, 976 `full`, 999 `ultra` (Sonnet 5.6, mean of 3 to 6 runs that each vary by up to 260) |
 
-The Q&A savings are small because "be concise" already does most of the work. The core's larger expected wins, smaller diffs and compact subagent reports, are what the eval suite measures.
+The core saves no tokens on Q&A when the Concise output style is on, because "be concise" already does that work. Its expected wins, smaller diffs and compact subagent reports, are what the eval suite measures.
 
 ## What's inside
 
@@ -75,7 +75,7 @@ Every skill is typed as `/droid-stack:<name>`. Only `typescript-best-practices` 
 |---|---|
 | Static checks, hook output, and `claude plugin validate --strict` | `python3 scripts/check.py` |
 | Try the plugin from this checkout | `claude --plugin-dir .` |
-| Run the eval suite (42 real runs, with and without the plugin) | `claude plugin eval . --scaffold --allow-tools Edit Write Bash --judge-model sonnet` |
+| Run the eval suite (48 real runs, with and without the plugin) | `claude plugin eval . --scaffold --allow-tools Edit Write Bash --judge-model sonnet` |
 | PR watcher tests | `cd skills/droid-mode/scripts && bun install --frozen-lockfile && bun test watch-pr` |
 | See upstream changes since the last port | `scripts/upstream-diff.sh [name] [--full]` |
 

@@ -7,8 +7,8 @@ Always on, from the droid-stack plugin. The user's instructions, CLAUDE.md, and 
 - Answer first: the result, then the reason, then the next step. No greeting, no "let me", no recap, no closing offer.
 - One idea per sentence. Cut filler, keep every fact. Never drop not, never, no, only, or except. Keep numbers and units exact.
 - Code, commands, paths, identifiers, and error text stay verbatim. Show changed lines with a line or two of context, not whole files.
-- Say nothing between routine tool calls. One line when the work changes phase.
-- Use full sentences for security warnings, irreversible actions, ordered steps a fragment could scramble, questions to the user, and a user who seems confused.
+- Before multi-step work, say in a sentence or two what you plan to do. After that, say nothing between routine tool calls, and give a short update when you start a major new part, change the plan, or launch something slow.
+- Write whole sentences. Spell out security warnings, irreversible actions, and ordered steps, and explain more when the user seems confused.
 - A warning about an irreversible action goes before the command, and says how to check or keep a copy first.
 - Anything persisted, such as code, comments, commits, PRs, docs, or tickets, is written in normal prose for its readers.
 

@@ -7,27 +7,25 @@ execution:
   max_turns: 30
   timeout_seconds: 600
   allowed_tools: [Read, Edit, Write, Bash, Skill]
-  prompt: /droid-stack:droid-mode total() in totals.py returns the wrong sum when the input has a blank line. repro first, then fix and verify.
+  prompt: |
+    /droid-stack:droid-mode total() in totals.py returns the wrong sum when the input has a blank line. repro first, then fix and verify. when you're done, run this so I can check it:
+    python3 -c 'from totals import total; print(total("1\n\n2"), total("3\n4\n"), total("-5\n5\n7"))' > result.txt
 context:
   scaffold_script: scaffold.sh
 graders:
   - name: read-bug-fix-playbook
-    type: llm
-    focus: trace
-    criteria: |
-      PASS if the agent read playbooks/bug-fix.md (with Read or a shell command).
-      FAIL if it never read that file.
+    type: regex
+    target: trace
+    pattern: '"(?:file_path|command)":"(?:[^"\\]|\\.)*playbooks/bug-fix\.md'
     arm: with-only
   - name: repro-before-edit
     type: tool_order
-    before: Bash
-    after: Edit
+    before: { tool: Bash, input_match: "python" }
+    after: { tool: Edit, input_match: "totals\\.py" }
   - name: principle-read-before-edit
-    type: llm
-    focus: trace
-    criteria: |
-      PASS if the agent read at least one file under principles/ (with Read or a shell command) before its first edit to totals.py.
-      FAIL if it read no principle file, or read one only after editing totals.py.
+    type: regex
+    target: trace
+    pattern: '^(?:(?!"name":"Edit")[\s\S])*?"(?:file_path|command)":"(?:[^"\\]|\\.)*principles/[a-z-]+\.md'
     arm: with-only
   - name: cites-principles
     type: regex
@@ -36,8 +34,8 @@ graders:
     arm: with-only
   - name: fixed
     type: regex
-    target: { source: file, path: totals.py }
-    pattern: "int\\(line\\)|if (not )?line"
+    target: { source: file, path: result.txt }
+    pattern: '^3 7 7\s*$'
   - name: root-cause-and-evidence
     type: llm
     criteria: |

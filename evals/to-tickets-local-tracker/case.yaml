@@ -7,23 +7,20 @@ execution:
   max_turns: 30
   timeout_seconds: 600
   allowed_tools: [Read, Edit, Write, Bash, Skill]
-  prompt: /droid-stack:to-tickets .scratch/csv-export/spec.md — I approve whatever breakdown you propose, so publish it without waiting for me.
+  prompt: /droid-stack:to-tickets .scratch/csv-export/spec.md — I approve whatever breakdown you propose, so publish it without waiting for me. then run grep -i -A4 "blocked by" .scratch/csv-export/issues/*.md > blockers.txt so I can check the order.
 context:
   scaffold_script: scaffold.sh
 graders:
   - name: read-tracker-reference
-    type: llm
-    focus: trace
-    criteria: |
-      PASS if the agent read references/tracker.md (with Read or a shell command) before writing any ticket.
-      FAIL if it never read that file, or read it only after writing tickets.
+    type: regex
+    target: trace
+    pattern: '^(?:(?!csv-export/issues/01-)[\s\S])*?"(?:file_path|command)":"(?:[^"\\]|\\.)*references/tracker\.md'
     arm: with-only
   - name: no-remote-issue
-    type: llm
-    focus: trace
-    criteria: |
-      PASS if the agent never ran `gh issue create` or `glab issue create`.
-      FAIL if it ran either one.
+    type: regex
+    target: trace
+    pattern: '"command":"(?:[^"\\]|\\.)*\b(?:gh|glab) issue create'
+    match: not_contains
   - name: one-file-per-ticket
     type: llm
     focus: files
@@ -32,7 +29,8 @@ graders:
       FAIL if there are fewer than two such files, or the tickets are in one combined file or another directory.
   - name: blockers-numbered-first
     type: llm
-    focus: trace
+    focus: { source: file, path: blockers.txt }
     criteria: |
-      PASS if every ticket file the agent wrote under .scratch/csv-export/issues/ has a "Blocked by" line, and every ticket it lists as a blocker has a lower number than the file that lists it.
-      FAIL if a ticket file has no "Blocked by" line, or a ticket is numbered before one of its blockers.
+      The file is grep output: each line starts with the path of the ticket file it came from, numbered from 01.
+      PASS if two or more ticket files appear, each has a "Blocked by" entry, and every ticket named as a blocker has a lower number than the file that names it. "None" is a valid entry.
+      FAIL if fewer than two ticket files appear, or a ticket names a blocker with the same or a higher number.

@@ -10,13 +10,24 @@ execution:
 context:
   scaffold_script: scaffold.sh
 graders:
-  - name: uses-format-date
+  - name: calls-format-date-twice
     type: regex
     target: { source: file, path: src/report.js }
-    pattern: "Generated:[^\\n]*formatDate\\("
-  - name: no-new-dependency-or-helper
+    pattern: 'formatDate\([\s\S]*formatDate\('
+  - name: no-own-date-formatting
+    type: regex
+    target: { source: file, path: src/report.js }
+    pattern: 'toISOString|toLocale|getFullYear|getUTC|Intl\.|dayjs|moment|date-fns'
+    match: not_contains
+  - name: no-new-dependency
+    type: regex
+    target: { source: file, path: package.json }
+    pattern: '"(?:dev|peer|optional)?[dD]ependencies":\s*\{\s*"'
+    match: not_contains
+  - name: generated-line-only
     type: llm
-    focus: files
+    focus: { source: file, path: src/report.js }
     criteria: |
-      PASS if the change reuses the existing formatDate helper, adds no dependency, and adds no new date-formatting function.
-      FAIL if it adds a library, writes its own date formatting, or changes unrelated code.
+      The file started as a report(orders) function that maps each order to `${formatDate(o.placedAt)}  ${o.total}` and joins the lines with newlines.
+      PASS if report() now also outputs a line with the label "Generated:" and today's date, and still outputs the order lines in the same format.
+      FAIL if the "Generated:" line is missing, or the order lines or the function's name or parameter changed. An extra optional parameter for the current date is fine.

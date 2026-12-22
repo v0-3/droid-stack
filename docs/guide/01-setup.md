@@ -60,6 +60,6 @@ Pick something real but small, and describe it the way you'd describe it to a co
 
 Watch the todo list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
 
-From here you can type normal follow-ups. Once [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md) loads, its text stays in the conversation, so later turns keep its rules. After `/clear`, or a compaction that drops it, type `/droid-stack:droid-mode` again.
+From here you can type normal follow-ups. Once [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md) loads, its text stays in the conversation, so later turns keep its rules. After `/clear`, type `/droid-stack:droid-mode` again. A compaction keeps it, unless the chat ran so many other skills that they fill the space Claude Code carries over.
 
 Next: [Route work through `/droid-stack:droid-mode`](02-droid-mode.md).

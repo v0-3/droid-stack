@@ -92,6 +92,8 @@ for name in sorted(os.listdir("skills")):
         problems.append(f"{skill}: folder name is not lowercase-hyphenated, at most 64 characters")
     if not re.search(r"^description:", fm.group(1), re.M):
         problems.append(f"{skill}: no description")
+    if name == "droid-mode" and len(body[fm.end():].encode()) > 13_800:
+        problems.append(f"{skill}: over 13,800 bytes, about 4,900 tokens. Compaction keeps only a skill's first 5,000")
     if body.count("\n") > 500:
         problems.append(f"{skill}: over 500 lines")
 

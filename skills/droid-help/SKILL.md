@@ -51,7 +51,7 @@ Other tools can read the skills, because they use the Agent Skills format. But m
 
 [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) matches the task to a playbook, copies the playbook's steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-droid-mode.md) has examples.
 
-[`/droid-stack:droid-mode`](../droid-mode/SKILL.md) stays in the conversation once loaded. After `/clear`, or when a long chat compacts, type it again with the next task. Mid-chat, "new task" makes the mode match a fresh playbook. [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) already uses `droid-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "droid-stack:droid-agent"`.
+[`/droid-stack:droid-mode`](../droid-mode/SKILL.md) stays in the conversation once loaded. After `/clear`, type it again with the next task. A compaction keeps it, unless the chat ran so many other skills that they fill the space Claude Code carries over. Mid-chat, "new task" makes the mode match a fresh playbook. [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) already uses `droid-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "droid-stack:droid-agent"`.
 
 ## Pick a skill
 
@@ -136,7 +136,7 @@ Principles are one-rule files in [`droid-mode/principles/`](../droid-mode/princi
 
 | Symptom | Fix |
 |---|---|
-| The mode stopped applying after a few turns | `/clear` or a compaction dropped it. Type [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) again with the task. |
+| The mode stopped applying after a few turns | `/clear` dropped it, or a compaction did in a chat that ran many skills. Type [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) again with the task. |
 | Replies are too terse, or the core fights the user's own rules | The user's CLAUDE.md and project instructions win over the droid core. To change it, run `claude plugin configure droid-stack` and set `intensity` to `off` or `full`. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | The rule from [`/droid-stack:setup-droid-stack`](../setup-droid-stack/SKILL.md) applies to new chats. Start one. |

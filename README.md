@@ -83,4 +83,4 @@ droid-stack is a hard fork. Port upstream changes by hand, then bump that source
 
 ## Credits
 
-droid-stack builds on pstack (MIT), cursor-team-kit (MIT), ponytail (MIT), caveman (Apache-2.0), and mattpocock/skills (MIT). See [NOTICE](NOTICE) and [`licenses/`](licenses/).
+droid-stack is under the [MIT License](LICENSE). It builds on pstack (MIT), cursor-team-kit (MIT), ponytail (MIT), caveman (Apache-2.0), and mattpocock/skills (MIT). See [NOTICE](NOTICE) and [`licenses/`](licenses/).

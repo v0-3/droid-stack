@@ -163,7 +163,7 @@ To watch the catch-up instead, run [`/droid-stack:ketchup-video`](../../skills/k
 ## The pitfalls
 
 - **Enumerating skills in the prompt.** "use /droid-stack:architect then /droid-stack:arena then /droid-stack:interrogate" reorders steps the playbook already sequences. State the goal and constraints. Name a skill only to override a default.
-- **A vague finish condition.** "make it better" gives `/loop` nothing to check. Give a command or artifact that can pass or fail.
+- **A vague finish condition.** "make it better" gives `/goal` nothing to check. Give a command or artifact that can pass or fail.
 - **Leading with your theory of the cause.** The agent searches wherever you pointed. Ask it to restate the problem first, then share your hunch.
 - **Taking the first design.** One attempt locks in the first shape the model thought of. Ask for prototypes or [`/droid-stack:architect`](../../skills/architect/SKILL.md) and pick from evidence.
 - **Polishing an abstract plan.** Adversarial review of a plan with no code behind it invents risks that will never happen. Settle the open questions with prototypes, then review what got built.

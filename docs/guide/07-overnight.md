@@ -26,6 +26,12 @@ keep a decision log. don't ask me before committing.
 /loop until done. if you're truly stuck after a few hours, stop and write up why.
 ```
 
+Then set the finish condition as a goal:
+
+```text
+/goal zero old callers, all parser fixtures pass, and the old api is deleted, each shown by a command's output
+```
+
 Walk through what each line buys you:
 
 - "im going to bed" is a session override. The agent stops asking and keeps going.
@@ -33,6 +39,7 @@ Walk through what each line buys you:
 - "fresh worktree off `<base>`" keeps the run from colliding with anything else you have open.
 - "don't ask me before committing" pre-answers the permission the agent would otherwise block on.
 - `/loop` is Claude Code's built-in command for re-running a prompt, not a droid-stack skill. The [Autonomous run playbook](../../skills/droid-mode/playbooks/autonomous-run.md) uses it to re-check the finish condition on events or a heartbeat.
+- `/goal` is a Claude Code built-in too. After every turn, a separate model checks your condition and starts another turn until it holds, so the agent doing the work doesn't decide when it's done. That model only reads the chat, so ask for conditions a command's output can show. Only you can set a goal. If you forget, the playbook's first message gives you the line to type.
 - The escape hatch lets it stop at a genuine dead end and write up why, which beats eight hours of creative goal reinterpretation.
 
 Because you'll review this work after stepping away, [`/droid-stack:droid-mode`](../../skills/droid-mode/SKILL.md) routes it through [`/droid-stack:figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs the run's phases before any code and wires in the decision log.
@@ -104,6 +111,6 @@ Every loop above still waits for you to start it. A schedule or an event trigger
 - Every stage can stop the line. Triage can decide the report is expected behavior, repro can fail to reproduce it, and the fixer can judge the change too risky. Each of those outcomes is useful, because it keeps bad work from reaching the next stage, where it costs more to undo.
 - Every stage hands over evidence. Repro attaches screenshots and video of the broken state, and the fix attaches before-and-after proof. A human can then check that the agent fixed the right thing before reading a line of code.
 
-**Pitfall:** a duration is not a finish condition. "work on this for 4 hours" gives the agent nothing to check, and you'll wake up to four hours of motion instead of a result. Give `/loop` a predicate that can pass or fail.
+**Pitfall:** a duration is not a finish condition. "work on this for 4 hours" gives the agent nothing to check, and you'll wake up to four hours of motion instead of a result. Give `/goal` a condition that can pass or fail.
 
 Next: [Steer with principle names](./08-principles.md).

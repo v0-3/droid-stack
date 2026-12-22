@@ -113,7 +113,7 @@ Close calls:
 
 Not in droid-stack:
 
-- `/loop` is a Claude Code built-in. `skill-creator` is a separate Anthropic skill that the authoring playbook uses when it is installed.
+- `/loop` and `/goal` are Claude Code built-ins. `skill-creator` is a separate Anthropic skill that the authoring playbook uses when it is installed.
 
 ## Playbooks and principles
 
@@ -143,7 +143,7 @@ Principles are one-rule files in [`droid-mode/principles/`](../droid-mode/princi
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only [`/droid-stack:setup-droid-stack`](../setup-droid-stack/SKILL.md) loads from the user's words. The others load when the user types them or when [`/droid-stack:droid-mode`](../droid-mode/SKILL.md) runs them, and it doesn't run every skill. |
 | Parallel agents overwrote each other | Give each agent its own worktree (`isolation: "worktree"` on the Agent call). |
-| An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
+| An overnight run moved but finished nothing | `/goal` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 
 For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](../../docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.

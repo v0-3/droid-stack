@@ -36,8 +36,8 @@ What it costs and saves, measured with `claude -p` on Haiku and Sonnet:
 
 | Measure | Result |
 |---|---|
-| Input tokens added to every session, core off | +333 (pstack adds +332) |
-| Input tokens added to every session, core `full` | +980 |
+| Input tokens added to every session, core off | +252 (pstack adds +330) |
+| Input tokens added to every session, core `full` | +942 |
 | Output tokens on 4 Q&A prompts, with the Concise output style already on | 1,332 off, 1,248 `full` (−6%), 1,250 `ultra` |
 
 The Q&A savings are small because "be concise" already does most of the work. The core's larger expected wins, smaller diffs and compact subagent reports, are what the eval suite measures.
@@ -62,7 +62,7 @@ Every skill is typed as `/droid-stack:<name>`. Only `typescript-best-practices` 
 
 ## Differences from pstack
 
-- `poteto-*` names are `droid-*`. Claude Code names are written into the skills, so there is no adapter file to read at runtime. One droid-mode run loads 11.8 KB instead of the 17.4 KB pstack loads in Claude Code (its skill plus the adapter).
+- `poteto-*` names are `droid-*`. Claude Code names are written into the skills, so there is no adapter file to read at runtime. One droid-mode run loads 13.0 KB instead of the 17.4 KB pstack loads in Claude Code (its skill plus the adapter).
 - The 24 principles are files in `skills/droid-mode/principles/`, not 24 slash commands.
 - `deslop`, `control-cli`, and `control-ui` are bundled.
 - Models are Claude only. Review panels run `fable`, `opus`, and `sonnet`. The arena judge comes from a different model family than the parent, which is a weaker check than pstack's judge from another vendor.
@@ -75,7 +75,7 @@ Every skill is typed as `/droid-stack:<name>`. Only `typescript-best-practices` 
 |---|---|
 | Static checks, hook output, and `claude plugin validate --strict` | `python3 scripts/check.py` |
 | Try the plugin from this checkout | `claude --plugin-dir .` |
-| Run the eval suite (36 real runs, with and without the plugin) | `claude plugin eval . --scaffold --allow-tools Edit Write Bash` |
+| Run the eval suite (36 real runs, with and without the plugin) | `claude plugin eval . --scaffold --allow-tools Edit Write Bash --judge-model sonnet` |
 | PR watcher tests | `cd skills/droid-mode/scripts && bun install --frozen-lockfile && bun test watch-pr` |
 | See upstream changes since the last port | `scripts/upstream-diff.sh [name] [--full]` |
 

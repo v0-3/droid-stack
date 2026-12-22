@@ -12,6 +12,7 @@
       "type": "string",
       "title": "Droid core intensity",
       "description": "How the always-on droid core applies to every session and subagent: off, full, or ultra.",
+      "options": ["off", "full", "ultra"],
       "default": "full"
     }
   }
